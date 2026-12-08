@@ -1,0 +1,152 @@
+:root {
+    --default-text-colour: #ddd;
+    --background-black-colour: #111;
+    --background-lighter-black-colour: #464646;
+    --white: #fff;
+    --orange-highligh-colour: #f5c518;
+    --orange-brighter-highligh-colour: #c5b16a;
+}
+
+*, *::before, *::after { 
+    box-sizing: border-box; 
+}
+
+body, html {
+    background-color: var(--background-black-colour);
+    color: var(--default-text-colour);
+    font-family: Arial, sans-serif;
+    padding: 0;
+    margin: 0;
+}
+
+h2 {
+    color: var(--white);
+}
+
+hr {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.link {
+    color: var(--orange-highligh-colour);
+    transition: 0.2s;
+}
+
+.link:visited {
+    color: var(--orange-highligh-colour);
+}
+
+.link:hover {
+    color: var(--orange-brighter-highligh-colour);
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.classes-block {
+    background-color: var(--background-lighter-black-colour);
+    padding: 20px;
+    border-radius: 5px;
+}
+
+.classes-block:not(:last-of-type) {
+    margin-bottom: 20px;
+}
+
+.requirements-table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    background-color: #3a3a3a;
+    color: #e0e0e0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.requirements-table thead {
+    background-color: #2b2b2b;
+}
+
+.requirements-table th {
+    padding: 12px 16px;
+    color: var(--orange-highligh-colour);
+    white-space: nowrap;
+    font-weight: normal;
+}
+
+.requirements-table td {
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--background-lighter-black-colour);
+    vertical-align: top;
+}
+
+.requirements-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.requirements-id {
+    font-weight: 700;
+    color: var(--white);
+    white-space: nowrap;
+}
+
+.requirements-table code {
+    background-color: var(--background-black-colour);
+    color: var(--white);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #2b2b2b;
+    color: var(--orange-highligh-colour);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.badge-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.download-btn {
+    display: block;
+    width: fit-content;
+    margin-bottom: 20px;
+    text-align: center;
+    padding: 10px 16px;
+    background-color: var(--orange-highligh-colour);
+    color: var(--background-black-colour);
+    border-radius: 5px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.download-btn:hover {
+    background-color: var(--orange-brighter-highligh-colour);
+}
+
+.download-btns-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.download-btns-wrapper .download-btn {
+    margin-bottom: 0;
+}

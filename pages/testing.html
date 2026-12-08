@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Testing</title>
+
+    <link rel="icon" type="image/png" href="../assets/Goose.png">
+    
+    <link rel="stylesheet" href="testing.css">
+</head>
+<body>
+    <div class="container">
+        <a class="link" href="../index.html">Back to Main Page</a>
+
+        <div class="information-unit">
+            <h2>1. Refactoring</h2>
+
+            <p>
+                The inherited project container 15 Java classes, 
+                some of which required refactoring to enable automated testing.
+                Refactoring was mostly about separation of logic from rendering, 
+                with logic moving into well-formed methods with plain inputs and outputs.
+            </p>
+
+            <div class="classes-block">
+                <span class="classes-list-label"> > Screens</span>
+
+                <ul class="classes-list">
+                    <li>ControlScreen</li>
+                    <li>GameScreen</li>
+                </ul>
+            </div>
+
+            <div class="classes-block">
+                <span class="classes-list-label"> > Entities</span>
+
+                <ul class="classes-list">
+                    <li>Entity</li>
+                    <li>Player</li>
+                    <li>Goose</li>
+                    <li>Statue</li>
+                    <li>SeedProjectile</li>
+                </ul>
+            </div>
+
+            <div class="classes-block">
+                <span class="classes-list-label"> > Items</span>
+
+                <ul class="classes-list">
+                    <li>Item</li>
+                    <li>InitialItem</li>
+                    <li>PickUpItem</li>
+                    <li>HealthItem</li>
+                    <li>ShieldItem</li>
+                </ul>
+            </div>
+
+            <div class="classes-block">
+                <span class="classes-list-label"> > Utility Classes</span>
+
+                <ul class="classes-list">
+                    <li>GooseUtil</li>
+                    <li>Debugger</li>
+                    <li>MainGame</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="information-unit">
+            <h2>2. Inherited Project Testing Journal</h2>
+
+            <p>
+                Testing started with the Item class, since it needed no refactoring.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/ItemTest-v1.java" download class="download-btn">
+                    ItemTest
+                </a>
+            </div>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Req ID</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">UR_ITEMS</td>
+                        <td><code>ItemTest</code> (5 tests)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_USE</td>
+                        <td><code>ItemTest.cooldownStartsAtZero</code> <code>zeroCooldownAccepted</code> 
+                            (plus subclass tests later)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_PAUSE_FREEZE</td>
+                        <td><code>ItemTest.drawDoesNotChangeState</code> (plus game-level tests later)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">QR_COLOUR</td>
+                        <td><code>ItemTest.drawUsesTextureWithoutTint</code> plus a manual test	</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span> 
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                Running the tests produced HTML report automatically: 
+                <br>
+                file at core\build\reports\tests\test\index.html.
+                <br>
+                As number of tests increase, this report will be updated automatically.
+            </p>
+
+            <hr>
+
+            <p>
+                Next classes to test were InitialItem, ShieldItem and HealItem.
+                They also required no refactoring.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/InitialItemTest-v1.java" download class="download-btn">
+                    InitialItemTest
+                </a>
+
+                <a href="../test-files/ItemEffectsTest-v1.java" download class="download-btn">
+                    ItemEffectsTest
+                </a>
+            </div>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Req ID</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_USE</td>
+                        <td><code>InitialItemTest</code> (7 tests), <code>ItemEffectsTest.shieldItemRespectsCooldown</code></td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_EFFECT</td>
+                        <td><code>ItemEffectsTest.healItemAppliesHealing</code>, <code>shieldItemAppliesShield</code></td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_COUNTER</td>
+                        <td><code>ItemEffectsTest</code> (3 tests); on-screen display needs a manual test</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_PAUSE_FREEZE</td>
+                        <td><code>InitialItemTest.pausedCooldownIsFrozen</code> (and the item-pausing behaviour in GameScreen still needs testing)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <hr>
+
+            <p>
+                Player and Entity needed no refactoring as well.
+                Gdx.input is a public static field holding an Input interface, 
+                so a test can assign a Mockito mock to it and no headless app is needed.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/EntityTest-v1.java" download class="download-btn">
+                    EntityTest
+                </a>
+
+                <a href="../test-files/PlayerTest-v1.java" download class="download-btn">
+                    PlayerTest
+                </a>
+            </div>
+
+            <p>
+                Running these tests resulted in 67 successful tests and 2 failures.
+                By looking at the report (core/build/reports/tests/test/index.html) 
+                it can be seen that 2 failures came from PlayerTest.
+                <br>
+                More specifically, healingDoesNotExceedMax() and resetClearsHits().
+                <br>
+                Both failures are real defects, but neither one breaks a requirement as written.
+            </p>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Req ID</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">UR_MOVEMENT</td>
+                        <td>
+                            <code>PlayerTest.keyMovesAvatar</code> (8 key cases), 
+                            <code>EntityTest.positionGetters</code> (supporting); 
+                            real keyboard feel needs a manual test
+                        </td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_MOVE_KEYS</td>
+                        <td>
+                            <code>PlayerTest.keyMovesAvatar</code> (8 key cases), 
+                            <code>diagonalIsNormalised</code>, 
+                            <code>oppositeKeysCancel</code>, 
+                            <code>noKeysNoMovement</code>, 
+                            <code>movementScalesWithDelta</code>
+                        </td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_MAP_LIMITS</td>
+                        <td>
+                            <code>PlayerTest.keepInsideMaxEdges</code>, 
+                            <code>keepInsideMinEdges</code>, 
+                            <code>keepInsideLeavesInsidePositionAlone</code> 
+                            (outer edges only; interior walls still need testing in GameScreen)
+                        </td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_COLLISION_COUNT</td>
+                        <td>
+                            <code>EntityTest.overlappingEntitiesDetected</code>, 
+                            <code>distantEntitiesDoNotOverlap</code>, 
+                            <code>touchingEntitiesDoNotOverlap</code>, 
+                            <code>hitboxRadius</code> (supporting); 
+                            <code>PlayerTest.hitReducesHealthAndCounts</code>, 
+                            <code>hitDuringCooldownIgnored</code>, 
+                            <code>hitAfterCooldownCounts</code>, 
+                            <code>shieldBlocksHit</code>; 
+                            <code>PlayerTest.resetClearsHits</code> 
+                            (fails: reset() does not clear hits)
+                        </td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">UR_LOSE</td>
+                        <td>
+                            <code>PlayerTest.resetGivesFullHealth</code>, 
+                            <code>hitWorksAfterShieldExpires</code>, 
+                            <code>healthClampedAtZero</code>; 
+                            collision limit [X] and lose screen are tested in GameScreen
+                        </td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_EFFECT</td>
+                        <td>
+                            <code>PlayerTest.shieldExpires</code>, 
+                            <code>healingRestoresHealth</code>, 
+                            <code>healingStopsAfterTimer</code>, 
+                            <code>bothItemsDoubleHealing</code>; 
+                            <code>PlayerTest.healingDoesNotExceedMax</code> 
+                            (fails: healing overshoots MAX_HEALTH); 
+                            effect on nearby geese not implemented
+                        </td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_COUNTER</td>
+                        <td>
+                            <code>PlayerTest.bothItemsCountOnce</code> 
+                            (documents the extra trigger when both items are active); 
+                            on-screen display needs a manual test
+                        </td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_PAUSE_FREEZE</td>
+                        <td><code>PlayerTest.zeroDeltaFreezesAvatar</code> (partial; the pause logic itself is in GameScreen)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_TOP_DOWN_VIEW</td>
+                        <td><code>EntityTest.drawUsesTexture</code> (supporting); the overall view needs a manual test</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">QR_COLOUR</td>
+                        <td><code>PlayerTest.hitFlashesRed</code> (weak: confirms the tint only); shield, heal and hit cues need a manual test</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <hr>
+
+            <p>
+                Statue and SeedProjectile were testable as they are.
+            </p>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Req ID</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">UR_EVENTS</td>
+                        <td><code>StatueTest</code> (7 tests tagged <code>FR_HIDDEN_EVENTS</code>); only one of the two events is covered so far</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_HIDDEN_EVENTS</td>
+                        <td><code>StatueTest.startsIntact</code>, <code>breaksAfterThreeHits</code>, <code>notBrokenAfterTwoHits</code>, <code>rapidHitsCountOnce</code>, <code>hitCountsAfterCooldown</code>, <code>brokenFlagSetOnUpdate</code>, <code>brokenStatueUsesBrokenTexture</code>; "invisible until triggered by the avatar's location" is GameScreen behaviour and needs a manual test</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">UR_COUNTER</td>
+                        <td><code>StatueTest.breakingIncrementsCounterOnce</code>, <code>intactStatueDoesNotIncrement</code>, <code>repeatedUpdateOnBrokenStatueIncrementsAgain</code> (event side only; item side is in <code>ItemEffectsTest</code> and <code>PlayerTest</code>)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_EVENT_COUNTER</td>
+                        <td><code>StatueTest.breakingIncrementsCounterOnce</code>, <code>intactStatueDoesNotIncrement</code>, <code>repeatedUpdateOnBrokenStatueIncrementsAgain</code> (documents that counting relies on GameScreen not updating a broken statue); on-screen display needs a manual test</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_PAUSE_FREEZE</td>
+                        <td><code>SeedProjectileTest.zeroDeltaFreezesSeed</code> (partial; adds to the item and avatar tests, the pause logic itself is in GameScreen)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>Separate table, since these don't trace to a requirement</p>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Class</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">SeedProjectile</td>
+                        <td><code>SeedProjectileTest</code> (11 tests): <code>movesAtSeedSpeed</code>, <code>directionIsNormalised</code>, <code>zeroDirectionGoesUp</code>, <code>zeroDirectionIsMutated</code>, <code>movementScalesWithDelta</code>, <code>zeroDeltaFreezesSeed</code>, <code>seedCanHitTarget</code>, <code>caloriesValue</code>, <code>drawRotationRight</code>, <code>drawRotationUp</code>, <code>drawWithoutTexture</code></td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
