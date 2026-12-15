@@ -7,8 +7,8 @@
     --orange-brighter-highligh-colour: #c5b16a;
 }
 
-*, *::before, *::after { 
-    box-sizing: border-box; 
+*, *::before, *::after {
+    box-sizing: border-box;
 }
 
 body, html {
@@ -24,8 +24,9 @@ h2 {
 }
 
 hr {
-    margin-top: 20px;
-    margin-bottom: 20px;
+    border: 0;
+    border-top: 1px solid var(--background-lighter-black-colour);
+    margin: 28px 0;
 }
 
 .link {
@@ -42,7 +43,7 @@ hr {
 }
 
 .container {
-    max-width: 800px;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 20px;
 }
@@ -57,17 +58,29 @@ hr {
     margin-bottom: 20px;
 }
 
+.table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
 .requirements-table {
     width: 100%;
-    max-width: 100%;
+    min-width: 760px;
+    table-layout: fixed;
     border-collapse: collapse;
     background-color: #3a3a3a;
     color: #e0e0e0;
     font-size: 0.95rem;
     line-height: 1.5;
     text-align: left;
-    table-layout: fixed;
-    border-collapse: collapse;
+}
+
+.requirements-table caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 8px;
+    color: var(--white);
+    font-weight: 700;
 }
 
 .requirements-table thead {
@@ -77,7 +90,6 @@ hr {
 .requirements-table th {
     padding: 12px 16px;
     color: var(--orange-highligh-colour);
-    white-space: nowrap;
     font-weight: normal;
 }
 
@@ -85,6 +97,7 @@ hr {
     padding: 12px 16px;
     border-bottom: 2px solid var(--background-lighter-black-colour);
     vertical-align: top;
+    overflow-wrap: break-word;
 }
 
 .requirements-table tbody tr:last-child td {
@@ -93,7 +106,7 @@ hr {
 
 .requirements-table th:nth-child(1),
 .requirements-table td:nth-child(1) {
-    width: 290px;
+    width: 260px;
 }
 
 .requirements-table th:nth-child(3),
@@ -101,22 +114,23 @@ hr {
     width: 150px;
 }
 
-.requirements-table td.requirements-id {
-    white-space: normal;
-    overflow-wrap: normal;
-    word-break: normal;
-    padding-right: 1rem;
+.requirements-table.results-table th:nth-child(1),
+.requirements-table.results-table td:nth-child(1) {
+    width: 28%;
 }
 
-.requirements-table td code {
-    overflow-wrap: normal;
-    word-break: normal;
+.requirements-table.results-table th:nth-child(3),
+.requirements-table.results-table td:nth-child(3) {
+    width: 22%;
 }
 
 .requirements-id {
     font-weight: 700;
     color: var(--white);
-    white-space: nowrap;
+}
+
+.requirements-table td.requirements-id {
+    padding-right: 1rem;
 }
 
 .requirements-table code {
@@ -126,6 +140,7 @@ hr {
     border-radius: 4px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.88em;
+    overflow-wrap: anywhere;
 }
 
 .type-badge {
@@ -173,4 +188,14 @@ hr {
 
 .download-btns-wrapper .download-btn {
     margin-bottom: 0;
+}
+
+@media (max-width: 800px) {
+    .container {
+        padding: 12px;
+    }
+
+    .requirements-table {
+        font-size: 0.9rem;
+    }
 }
