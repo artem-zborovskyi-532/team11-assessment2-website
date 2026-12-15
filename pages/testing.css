@@ -66,6 +66,8 @@ hr {
     font-size: 0.95rem;
     line-height: 1.5;
     text-align: left;
+    table-layout: fixed;
+    border-collapse: collapse;
 }
 
 .requirements-table thead {
@@ -87,6 +89,28 @@ hr {
 
 .requirements-table tbody tr:last-child td {
     border-bottom: none;
+}
+
+.requirements-table th:nth-child(1),
+.requirements-table td:nth-child(1) {
+    width: 290px;
+}
+
+.requirements-table th:nth-child(3),
+.requirements-table td:nth-child(3) {
+    width: 150px;
+}
+
+.requirements-table td.requirements-id {
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    padding-right: 1rem;
+}
+
+.requirements-table td code {
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 .requirements-id {

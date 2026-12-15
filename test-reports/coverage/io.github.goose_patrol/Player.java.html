@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Player.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">Player.java</span></div><h1>Player.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
+
+/**
+ * A class expressing a Player. Can be controlled by user input.
+ */
+public class Player extends Entity{
+
+    // Constants - will be changed later but just some arbitrary values for now
+<span class="fc" id="L17">    private final float SPEED = 120f;</span>
+<span class="fc" id="L18">    private final float HIT_COOLDOWN = 0.9f;</span>
+<span class="fc" id="L19">    public final float MAX_HEALTH = 10f;</span>
+<span class="fc" id="L20">    private final float DOUBLE_ITEM_BENEFIT_SCALER = 2f;</span>
+
+    // Values
+    private int hits;
+    private float health;
+    private float hitTimer;
+    private float healingTimer;
+    private float shield;
+    public float healingPotency;
+    private float colorTimer;
+
+
+    //Objects
+<span class="fc" id="L33">    public final Vector2 velocity = new Vector2();</span>
+
+    // States
+    private boolean usedBothItems;
+
+    /**
+     * Constructor
+     * @param x bottom left starting x pos
+     * @param y bottom left starting y pos
+     * @param texture the player texture
+     */
+    public Player(float x, float y, float w, float h, Texture texture, float HITBOX_SCALE) {
+<span class="fc" id="L45">        super(x, y, w, h, texture, HITBOX_SCALE);</span>
+<span class="fc" id="L46">    }</span>
+
+
+    /**
+     * called when game starts/ restarts
+     * @param x bottom left starting x pos
+     * @param y bottom left starting y pos
+     */
+    public void reset(float x, float y) {
+<span class="fc" id="L55">        hitbox.setPosition(x, y);</span>
+<span class="fc" id="L56">        health = MAX_HEALTH;</span>
+<span class="fc" id="L57">        hitTimer = 0;</span>
+<span class="fc" id="L58">        shield = 0;</span>
+<span class="fc" id="L59">        healingTimer = 0;</span>
+<span class="fc" id="L60">        usedBothItems = false;</span>
+<span class="fc" id="L61">    }</span>
+
+    // healing is now multiplied by DOUBLE_ITEWM_BENEFIT_SCALER
+    public void bothItemsAtOnce(float delta) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (!usedBothItems) {</span>
+<span class="fc" id="L66">            usedBothItems = true;</span>
+<span class="fc" id="L67">            GameScreen.incrementTriggered();</span>
+        }
+<span class="fc" id="L69">        shield -= delta;</span>
+<span class="fc" id="L70">        healingTimer -= delta;</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (health &lt; MAX_HEALTH) {</span>
+<span class="fc" id="L72">            health += healingPotency * delta * DOUBLE_ITEM_BENEFIT_SCALER;</span>
+        }
+<span class="fc" id="L74">    }</span>
+
+
+    /**
+     * Updates status' of player. Input, hit cooldown etc...
+     * @param delta time since last render
+     */
+    @Override
+    public void update(float delta) {
+<span class="fc" id="L83">        Input(delta);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (hitTimer &gt; 0) hitTimer -= delta;</span>
+
+<span class="fc bfc" id="L86" title="All 4 branches covered.">        if (shield &gt; 0 &amp;&amp; healingTimer &gt; 0){</span>
+<span class="fc" id="L87">            bothItemsAtOnce(delta);</span>
+        }
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        else if (shield &gt; 0 ) {</span>
+<span class="fc" id="L90">            usedBothItems = false;</span>
+<span class="fc" id="L91">            shield -= delta;</span>
+        }
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        else if (healingTimer &gt; 0) {</span>
+<span class="fc" id="L94">            usedBothItems = false;</span>
+<span class="fc" id="L95">            healingTimer -= delta;</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (health &lt; MAX_HEALTH) {</span>
+<span class="fc" id="L97">                health += healingPotency * delta;</span>
+            }
+        }
+
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (health &lt; 0f) health = 0f;</span>
+<span class="fc" id="L102">    }</span>
+
+    public void hit(float damage) {
+<span class="fc bfc" id="L105" title="All 4 branches covered.">        if (hitTimer &lt;= 0 &amp;&amp; shield &lt;= 0) {</span>
+<span class="fc" id="L106">            ++hits;</span>
+<span class="fc" id="L107">            health -= damage;</span>
+<span class="fc" id="L108">            hitTimer = HIT_COOLDOWN;</span>
+<span class="fc" id="L109">            shield = 0;</span>
+        }
+<span class="fc" id="L111">    }</span>
+
+    // flashes red when hit (and duration of hit cool down)
+    @Override
+    public void draw(Batch batch) {
+        // flashes red when hit
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (hitTimer &gt; 0) {</span>
+<span class="fc" id="L118">            int flashStep = (int) (hitTimer * 10);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">            if (flashStep % 2 == 0) {</span>
+<span class="fc" id="L120">                batch.setColor(1f, 0.6f, 0.6f, 1f);</span>
+            }
+        }
+
+<span class="pc bpc" id="L124" title="3 of 4 branches missed.">        if (shield &gt; 0 &amp;&amp; healingTimer &gt; 0){</span>
+<span class="nc" id="L125">            batch.setColor(GooseUtil.rainbowColors());</span>
+        }
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        else if (shield &gt; 0) {</span>
+<span class="nc" id="L128">            int flashStep = (int) (shield * 7);</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (flashStep % 2 == 0) {</span>
+<span class="nc" id="L130">                batch.setColor(0.7f, 0.7f, 1f, 1f);</span>
+            }
+
+<span class="nc" id="L133">        }</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        else if (healingTimer &gt; 0) {</span>
+<span class="nc" id="L135">            int flashStep = (int) (healingTimer * 7);</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">            if (flashStep % 2 == 0) {</span>
+<span class="nc" id="L137">                batch.setColor(0.7f, 1f, 0.7f, 1f);</span>
+            }
+        }
+
+<span class="fc" id="L141">        super.draw(batch);</span>
+<span class="fc" id="L142">        batch.setColor(Color.WHITE);</span>
+<span class="fc" id="L143">    }</span>
+
+    /**
+     * checks for input and adjusts position on screen accordingly
+     * @param delta time since last render
+     */
+    public void Input(float delta) {
+<span class="fc" id="L150">        velocity.set(0, 0); // resets velocity so doesn't keep going after stopped pressing</span>
+
+<span class="fc bfc" id="L152" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP))    velocity.y += 1f;</span>
+<span class="fc bfc" id="L153" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT))  velocity.x -= 1f;</span>
+<span class="fc bfc" id="L154" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN))  velocity.y -= 1f;</span>
+<span class="fc bfc" id="L155" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) velocity.x += 1f;</span>
+
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (!velocity.isZero()) velocity.nor();</span>
+
+<span class="fc" id="L159">        hitbox.x += velocity.x * delta * SPEED;</span>
+<span class="fc" id="L160">        hitbox.y += velocity.y * delta * SPEED;</span>
+
+<span class="fc" id="L162">    }</span>
+
+    /**
+     * Stops player leaving the map - edges act as walls.
+     */
+    public void keepInside(float mapWidth, float mapHeight) {
+<span class="fc" id="L168">        hitbox.x = MathUtils.clamp(hitbox.x, getWidth()/2f, mapWidth - getWidth()/2f);</span>
+<span class="fc" id="L169">        hitbox.y = MathUtils.clamp(hitbox.y, getHeight()/2f, mapHeight - getHeight()/2f);</span>
+<span class="fc" id="L170">    }</span>
+
+
+    // getters
+<span class="fc" id="L174">    public float getHealth() { return health; }</span>
+
+<span class="fc" id="L176">    public int getHits() { return hits; }</span>
+
+<span class="fc bfc" id="L178" title="All 2 branches covered.">    public boolean isShielded() { return shield &gt; 0;}</span>
+
+<span class="fc bfc" id="L180" title="All 2 branches covered.">    public boolean isHealing() { return healingTimer &gt; 0;}</span>
+
+    // setters
+    public void setShield(float time) {
+<span class="fc" id="L184">        shield = time;</span>
+<span class="fc" id="L185">    }</span>
+
+    public void setHealingTimer(float time) {
+<span class="fc" id="L188">        healingTimer = time;</span>
+<span class="fc" id="L189">    }</span>
+
+    public void setHealingPotency(float potency) {
+<span class="fc" id="L192">        healingPotency = potency;</span>
+<span class="fc" id="L193">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

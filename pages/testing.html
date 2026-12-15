@@ -358,6 +358,16 @@
                 Statue and SeedProjectile were testable as they are.
             </p>
 
+            <div class="download-btns-wrapper">
+                <a href="../test-files/StatueTest-v1.java" download class="download-btn">
+                    StatueTest
+                </a>
+
+                <a href="../test-files/SeedProjectileTest-v1.java" download class="download-btn">
+                    SeedProjectileTest
+                </a>
+            </div>
+
             <table class="requirements-table">
                 <thead>
                     <tr>
@@ -410,7 +420,7 @@
                 </tbody>
             </table>
 
-            <p>Separate table, since these don't trace to a requirement</p>
+            <p>Separate table, since these don't trace to a requirement.</p>
 
             <table class="requirements-table">
                 <thead>
@@ -429,6 +439,315 @@
                     </tr>
                 </tbody>
             </table>
+
+            <hr>
+
+            <p>
+                Goose and GooseUtil can both be tested as they are, with no refactoring. 
+                Goose only needs GameScreen.geese, a static list, to be cleared in each test, 
+                and GooseUtil only needs mocks for Gdx.input and Gdx.graphics.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/GooseTest-v1.java" download class="download-btn">
+                    GooseTest
+                </a>
+
+                <a href="../test-files/GooseUtilTest-v1.java" download class="download-btn">
+                    GooseUtilTest
+                </a>
+            </div>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Class</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">FR_GEESE_APPROACH</td>
+                        <td><code>GooseTest.approachesPlayerAtSpeed</code>, <code>approachScalesWithDelta</code>, <code>diagonalApproach</code>, <code>setSpeedChangesApproachSpeed</code>; <code>GooseUtilTest.spawnXInRangeOnBothSides</code>, <code>spawnYInRangeOnBothSides</code> (spawn distance); the initial grace period of [X] seconds is GameScreen behaviour and is not yet tested</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_COLLISION_COUNT</td>
+                        <td>add <code>GooseTest.collisionHitsPlayer</code>, <code>collisionRespectsPlayerHitCooldown</code></td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">UR_LOSE</td>
+                        <td>add <code>GooseTest.collisionHitsPlayer</code>, <code>shieldedPlayerNotHit</code>, <code>setDamageChangesDamage</code>; whether the lose condition matches the collision limit [X] is tested in GameScreen</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_USE</td>
+                        <td>add <code>GooseUtilTest</code> key-mapping tests (4): keys 1 and 2, no key, both keys</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_PAUSE_FREEZE</td>
+                        <td>add <code>GooseTest.zeroDeltaFreezesGoose</code> (partial; the pause logic itself is in GameScreen)</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <hr>
+
+            <p>
+                ControlsScreen contains render-heavy code, therefore it was decided to test it manually.
+            </p>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Req ID</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">FR_CONTROLS_HELP</td>
+                        <td>
+                            MT-CS-01: launch the game; the controls screen appears first with the title, key list, WASD image and SPACE prompt.<br>
+                            MT-CS-02: try each listed key (WASD, arrows, 1, 2, R, Esc, Q, mouse click); each key does what the screen says.<br>
+                            MT-CS-03: press SPACE on the controls screen; the game screen opens.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">QR_SCREEN_SCALING</td>
+                        <td>
+                            MT-CS-04: run the game in a small window and a maximised one; text and image stay on screen, readable and not overlapping (controls screen only; the game screen needs its own case).
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                These cases are manual because ControlScreen consists almost entirely of rendering and input handling. 
+                MT-CS-01 checks what is drawn, which needs a GL context to produce. 
+                MT-CS-02 depends on real keyboard and mouse input, so it can only be confirmed by pressing the keys. 
+                MT-CS-03 is a screen transition that creates a GameScreen, which also needs a GL context. 
+                MT-CS-04 depends on real screen sizes and cannot be reproduced by an automated test.
+            </p>
+
+            <hr>
+
+            <p>
+               GameScreen can't be unit tested as it stands. 
+               It builds eleven Textures and a ShapeRenderer in field initialisers and three fonts in its constructor, 
+               and draw() calls Gdx.gl. The pure rules inside it (timer, win/lose, spawn timing, pause guard) are easy to extract 
+               with a few one-line swaps. These rules were transfered to GameRules.java, so the tests were run on it.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/GameRulesTest-v1.java" download class="download-btn">
+                    GameRulesTest
+                </a>
+
+                <a href="../test-files/CollisionLimitTest-v1.java" download class="download-btn">
+                    CollisionLimitTest
+                </a>
+            </div>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Req ID</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">UR_TIMER / FR_TIMER_START</td>
+                        <td><code>GameRulesTest.timerStartsAtFiveMinutes</code>, <code>timeLeftDecreasesWithPlayTime</code>, <code>timeLeftIsZeroAfterFiveMinutes</code></td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_TIMER_DISPLAY</td>
+                        <td><code>GameRulesTest.formatsTimeAsMinutesAndSeconds</code> (8 cases); the on-screen update each second is MT-GS-04</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_PAUSE_FREEZE</td>
+                        <td><code>GameRulesTest.updatesWhenRunning</code>, <code>doesNotUpdateWhenPaused</code>, <code>doesNotUpdateWhenGameOver</code>, <code>doesNotUpdateWhenPausedAndOver</code> (the guard around all updates); MT-GS-03</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">UR_WIN_CONDITION / FR_WIN</td>
+                        <td><code>GameRulesTest.winsAtZeroTime</code>, <code>winsBelowZeroTime</code>, <code>keepsPlayingWhileTimeRemains</code>, <code>lossTakesPriorityOverWin</code>; the win screen is MT-GS-05</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">UR_LOSE / FR_COLLISION_LIMIT</td>
+                        <td><code>GameRulesTest.losesAtZeroHealth</code>, <code>losesBelowZeroHealth</code>, <code>doesNotLoseWithHealthRemaining</code>; <code>CollisionLimitTest</code> (3 tests: loss on the 10th goose collision or 5th long boi collision). The game ends on health reaching zero, not on a collision count, so the limit is effectively 10; the lose screen is MT-GS-06</td>
+                        <td>
+                            <div class="badge-group">
+                                <span class="type-badge">Automated</span>
+                                <span class="type-badge">Manual</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_GEESE_APPROACH</td>
+                        <td>add <code>GameRulesTest.noSpawnDuringGrace</code>, <code>spawnsAtEndOfGrace</code>, <code>noSpawnBeforeSpawnPeriod</code>, <code>noSpawnAtGooseCap</code>, <code>spawnsJustBelowCap</code>, <code>clusterIsOneOrTwo</code> (4 cases); grace period is 5 seconds</td>
+                        <td><span class="type-badge">Automated</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                These cases are manual because they depend on things that an automated test cannot reproduce. 
+                MT-GS-01 to MT-GS-04 and MT-GS-07 check what is drawn (overlays, timer text, counter text), 
+                which needs a GL context. MT-GS-03 also checks that real elements stop moving together on screen, 
+                which the automated guard tests only cover at the rules level. 
+                MT-GS-05 and MT-GS-06 check the end-of-game screens and the restart key, 
+                which rely on real keyboard input and rendering. 
+                MT-GS-08 and MT-GS-09 need a person to explore the map and judge what is visible. 
+                MT-GS-10 and MT-GS-11 are judgements about appearance and content. 
+                MT-GS-12 and MT-GS-13 depend on real screen sizes and real hardware.
+            </p>
+
+            <table class="requirements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Req ID</th>
+                        <th scope="col">Test(s)</th>
+                        <th scope="col">Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="requirements-id">FR_START_PAUSED, FR_PAUSE_TOGGLE, FR_PAUSE_SCREEN</td>
+                        <td>
+                            <strong>MT-GS-01:</strong> press SPACE on the controls screen; the game opens paused with the PAUSED overlay and the timer at 5:00.<br>
+                            <strong>MT-GS-02:</strong> press Esc, then Q, repeatedly; the overlay and the game switch between paused and running each time.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_PAUSE_FREEZE</td>
+                        <td>
+                            <strong>MT-GS-03:</strong> unpause, wait for geese, shoot a few seeds and use an item, then pause; the timer, geese, seeds, item cooldown and avatar all stop, and resume on unpause.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_TIMER_DISPLAY</td>
+                        <td>
+                            <strong>MT-GS-04:</strong> watch the timer during play; it shows m:ss, changes once per second and does not change while paused.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_WIN, FR_COLLISION_LIMIT</td>
+                        <td>
+                            <strong>MT-GS-05:</strong> survive until the timer reaches 0:00; the YOU WIN screen appears.<br>
+                            <strong>MT-GS-06:</strong> let geese hit the avatar until health is empty; the GAME OVER screen appears with the collision count, and R starts a new game.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_ITEM_COUNTER, FR_EVENT_COUNTER</td>
+                        <td>
+                            <strong>MT-GS-07:</strong> use items 1 and 2, then break the statue with seeds; the on-screen count rises by one for each use and for the break.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_HIDDEN_EVENTS, FR_EVENT_BALANCE</td>
+                        <td>
+                            <strong>MT-GS-08:</strong> explore the whole map before interacting with anything; record whether the statue is visible from the start and how many distinct events exist.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">FR_MAP_LIMITS, FR_TOP_DOWN_VIEW</td>
+                        <td>
+                            <strong>MT-GS-09:</strong> walk into each map edge and around the statue; the avatar cannot pass them, and the view is top-down throughout.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">QR_COLOUR, QR_FAMILY_FRIENDLY</td>
+                        <td>
+                            <strong>MT-GS-10:</strong> use the shield and heal items and look at the avatar, health bar and item icons; record whether the active effect can be told apart without colour.<br>
+                            <strong>MT-GS-11:</strong> review all assets and events, including goose collisions and the long boi, for blood, violence or killing of geese.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+
+                    <tr>
+                        <td class="requirements-id">QR_SCREEN_SCALING, QR_PERFORMANCE</td>
+                        <td>
+                            <strong>MT-GS-12:</strong> run on a small laptop screen and a large monitor; the whole game stays visible and playable.<br>
+                            <strong>MT-GS-13:</strong> play for several minutes on a lab PC with the frame rate shown; record the lowest frame rate seen.
+                        </td>
+                        <td><span class="type-badge">Manual</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <hr>
+
+            <p>
+                ControlScreen, MainGame, PickUpItem and Debugger were not tested automatically since they
+                were either heavy on rendering and did not contribute to the game with logic, or were not part
+                of the final product that will be shipped to users.
+            </p>
+
+            <ul>
+                <li>
+                    <a class="link" target="_blank" href="../test-reports/results/index.html">Automated test results</a>
+                </li>
+
+                <li>
+                    <a class="link" target="_blank" href="../test-reports/coverage/index.html">Coverage report (JaCoCo)</a>
+                </li>
+            </ul>
         </div>
     </div>
 </body>

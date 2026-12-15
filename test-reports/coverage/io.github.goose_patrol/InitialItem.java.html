@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InitialItem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">InitialItem.java</span></div><h1>InitialItem.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+
+// items that start in inventory
+// all initial inventory items should extend this class
+public abstract class InitialItem extends Item{
+
+    /**
+     * @param texture   item texture
+     * @param x         item bottom left x co-ordinate
+     * @param y         item bottom left y co-ordinate
+     * @param w         item width - also sets rect width
+     * @param h         item height - also sets rect height
+     * @param COOLDOWN  item cooldown - time between item uses
+     */
+    public InitialItem(Texture texture, float x, float y, float w, float h, float COOLDOWN, Player player) {
+<span class="fc" id="L19">        super(texture, x, y, w, h, COOLDOWN, player);</span>
+<span class="fc" id="L20">    }</span>
+
+    public abstract void use();
+
+    @Override
+    public void update(float delta, boolean activated){
+<span class="fc bfc" id="L26" title="All 4 branches covered.">        if (activated &amp;&amp; cooldownLeft &lt;= 0) {</span>
+<span class="fc" id="L27">            cooldownLeft = COOLDOWN;</span>
+<span class="fc" id="L28">            use();</span>
+        }
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        if (cooldownLeft &gt;= 0) cooldownLeft -= delta;</span>
+<span class="fc" id="L31">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
