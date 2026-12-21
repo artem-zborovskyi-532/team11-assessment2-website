@@ -876,6 +876,245 @@
 
         <div class="information-unit">
             <h2 id="new-journal">4. New Functionality Testing Journal</h2>
+
+            <p>
+                This round of testing covers the features merged so far. Three new inventory items were added:
+                Premium Seeds, Multi-shot and Speed Boost, on keys 2, 4 and 5. Five floor pickups were also added
+                (Health Kit, Heal, Bonus Damage, Bonus Speed and Revive), along with a score, a player name screen and a leaderboard.
+                The item, pickup and score logic lives in plain classes (<code>InitialItem</code> subclasses, <code>PickUpItem</code>,
+                <code>Player</code>, <code>MainGame</code> and <code>GooseUtil</code>), so it was tested automatically
+                with JUnit and Mockito, with no refactoring. The leaderboard and name screens build a <code>Stage</code>
+                and need a GL context, so only their underlying data handling was tested automatically.
+                The merge also changed the <code>Goose</code> constructor, which stopped the existing suite compiling,
+                so the helper in <code>GooseTest</code> was updated to pass the new <code>points</code> argument.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/NewItemsTest-v1.java" download class="download-btn">NewItemsTest</a>
+                <a href="../test-files/ItemKeysTest-v1.java" download class="download-btn">ItemKeysTest</a>
+                <a href="../test-files/PlayerBoostTest-v1.java" download class="download-btn">PlayerBoostTest</a>
+                <a href="../test-files/PickUpItemTest-v1.java" download class="download-btn">PickUpItemTest</a>
+                <a href="../test-files/ScoreTest-v1.java" download class="download-btn">ScoreTest</a>
+                <a href="../test-files/GooseTest-v2.java" download class="download-btn">GooseTest (updated)</a>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Req ID</th>
+                            <th scope="col">Test(s)</th>
+                            <th scope="col">Type</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">UR_INVENTORY</td>
+                            <td><code>NewItemsTest</code> (9 tests) and <code>ItemKeysTest</code> (3 tests), with the existing <code>ItemEffectsTest</code> covering shield and heal</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_ITEM_USE</td>
+                            <td><code>ItemKeysTest.newKeysSelectItems</code> (keys 3, 4, 5); <code>NewItemsTest.premiumSeedsRespectsCooldown</code>, <code>speedBoostRespectsCooldown</code>, <code>multiShotNotActivated</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_ITEM_EFFECT</td>
+                            <td><code>NewItemsTest.premiumSeedsDoublesDamage</code>, <code>multiShotEnablesMultiShot</code>, <code>speedBoostAppliesBoost</code>; <code>PlayerBoostTest.damageStartsAtOne</code>, <code>temporaryDamageBoostExpires</code>, <code>speedBoostMovesFaster</code>, <code>speedBoostExpires</code>, <code>multiShotExpires</code>; <code>ScoreTest.damageBoostFeedsGooseFaster</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_ITEM_COUNTER</td>
+                            <td><code>NewItemsTest.premiumSeedsIncrementsCounter</code>, <code>speedBoostIncrementsCounter</code>; <code>multiShotIncrementsCounter</code> (fails)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_FLOOR_ITEMS</td>
+                            <td><code>PickUpItemTest</code> (14 tests: the effect of each pickup, unknown names, random choice, Revive removed after one draw); <code>PlayerBoostTest</code> (14 tests: permanent damage and speed, health kit, regeneration, revive, reset)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_LOSE</td>
+                            <td><code>PlayerBoostTest.reviveRestoresFullHealth</code>, <code>reviveOnlyWorksOnce</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_SCORE</td>
+                            <td><code>ScoreTest.scoreStartsAtZero</code>, <code>scoreAdds</code>, <code>scoreSubtracts</code>, <code>scoreNeverNegative</code>, <code>scoreExactlyZero</code>, <code>goosePoints</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_LEADERBOARD</td>
+                            <td><code>ScoreTest.playerNameStored</code>, <code>extractsIntegerScores</code>, <code>emptyLeaderboard</code>, <code>nonStringRejected</code>; <code>nonNumericStringRejected</code> (fails)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Running the full suite gave 217 tests: 212 passed and 5 failed.
+                Two of the failures come from the new tests.
+                <code>NewItemsTest.multiShotIncrementsCounter</code> fails because <code>MultiShotItem.use()</code>
+                never calls <code>GameScreen.incrementTriggered()</code>, unlike the other four items,
+                so using multi-shot is not counted (FR_ITEM_COUNTER); adding that call fixes it.
+                <code>ScoreTest.nonNumericStringRejected</code> fails because <code>GooseUtil.safeExtractScore</code>
+                passes saved scores to <code>Integer.parseInt</code> without a catch, so a non-numeric value throws
+                <code>NumberFormatException</code> instead of the documented <code>InvalidPreferencesFormatException</code>;
+                catching it and rethrowing fixes it. This case only occurs if the saved leaderboard file is edited or corrupted.
+                The other three failures (<code>PlayerTest.resetClearsHits</code>, <code>PlayerTest.healingDoesNotExceedMax</code>
+                and <code>GooseTest.fullGooseDespawnsWhenFarRight</code>) are the ones described in section 3 and are still unfixed.
+            </p>
+
+            <hr>
+
+            <p>
+                Parts of the new features depend on rendering, real keyboard input, restarting the game or relaunching it,
+                which the automated tests cannot reproduce without a GL context, so they were tested manually.
+                12 manual tests were run: 9 passed and 3 failed.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="requirements-table manual-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Req ID</th>
+                            <th scope="col">Steps</th>
+                            <th scope="col">Expected result</th>
+                            <th scope="col">Actual result</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">MT-NI-01</td>
+                            <td class="req-list">UR_INVENTORY<br>FR_ITEM_USE</td>
+                            <td>Press 1, 2, 3, 4 and 5 in turn</td>
+                            <td>Each key uses a different item (shield, premium seeds, heal, multi-shot, speed boost) and its icon shows a cooldown bar</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-NI-02</td>
+                            <td class="req-list">UR_INVENTORY</td>
+                            <td>Press 4, then click to shoot</td>
+                            <td>Three seeds fly out in a spread for 3 seconds, then one seed per click</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-NI-03</td>
+                            <td class="req-list">UR_INVENTORY<br>FR_ITEM_EFFECT</td>
+                            <td>Press 5 and move; press 2 and feed a goose</td>
+                            <td>The avatar is faster for 4 seconds; geese fill up in half as many hits for 5 seconds</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-NI-04</td>
+                            <td class="req-list">FR_ITEM_COUNTER</td>
+                            <td>Use each of the five items once</td>
+                            <td>The items/events counter rises by five</td>
+                            <td>The counter rises by four; using multi-shot is not counted</td>
+                            <td><span class="type-badge">Fail</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-PU-01</td>
+                            <td class="req-list">UR_FLOOR_ITEMS<br>UR_COUNTER</td>
+                            <td>Walk over a pickup on the floor</td>
+                            <td>The pickup is collected and the items/events counter rises by one</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-PU-02</td>
+                            <td class="req-list">UR_FLOOR_ITEMS</td>
+                            <td>Collect a Revive and lose all health; then press R and play again</td>
+                            <td>Health returns to full once; a Revive can appear again in the new game</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-PU-03</td>
+                            <td class="req-list">UR_FLOOR_ITEMS</td>
+                            <td>End a game with pickups still on the floor, then press R</td>
+                            <td>The new game starts with no pickups left over from the previous game</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-SC-01</td>
+                            <td class="req-list">FR_SCORE</td>
+                            <td>Feed a goose until it is full</td>
+                            <td>The score increases</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-SC-02</td>
+                            <td class="req-list">FR_SCORE</td>
+                            <td>Use each item once and watch the score</td>
+                            <td>The score increases when an item is used</td>
+                            <td>The score does not change when items are used</td>
+                            <td><span class="type-badge">Fail</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-SC-03</td>
+                            <td class="req-list">FR_SCORE</td>
+                            <td>Finish a game and press R</td>
+                            <td>The new game starts with a score of 0</td>
+                            <td>As expected</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-LB-01</td>
+                            <td class="req-list">UR_LEADERBOARD</td>
+                            <td>Win a game, then press L on the end screen</td>
+                            <td>The leaderboard appears</td>
+                            <td>The leaderboard appears after pressing L</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-LB-02</td>
+                            <td class="req-list">UR_LEADERBOARD</td>
+                            <td>Finish a game, close and relaunch the game, then open the leaderboard</td>
+                            <td>Scores from earlier games are still listed</td>
+                            <td>Scores are not kept after relaunching</td>
+                            <td><span class="type-badge">Fail</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                MT-NI-04 fails for the same reason as <code>NewItemsTest.multiShotIncrementsCounter</code>:
+                <code>MultiShotItem.use()</code> does not increment the counter.
+                MT-SC-02 fails because the score is only changed when a goose is fed; FR_SCORE also requires points for using items,
+                so <code>changeScore</code> needs to be called when an item is used.
+                MT-LB-02 fails because the leaderboard does not keep scores between launches,
+                so UR_LEADERBOARD cannot show the best previous scores; the saved preferences need to be checked to find why they are lost.
+            </p>
         </div>
     </div>
 </body>

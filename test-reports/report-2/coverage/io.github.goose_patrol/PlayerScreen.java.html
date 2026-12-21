@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlayerScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">PlayerScreen.java</span></div><h1>PlayerScreen.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+
+
+/** Second screen of the application. Displayed after ControlScreen
+ *  Asks player for a name to store their score under.
+ **/
+public class PlayerScreen extends ScreenAdapter {
+<span class="nc" id="L23">    final int MAX_NAME_LENGTH = 10;</span>
+
+    private final MainGame game;
+    private final Batch batch;
+<span class="nc" id="L27">    private final Viewport viewport = new ScreenViewport();</span>
+<span class="nc" id="L28">    private final GlyphLayout layout = new GlyphLayout();</span>
+<span class="nc" id="L29">    private final Stage playerScreenStage = new Stage(viewport);</span>
+    private final TextField nameBox;
+    private final Skin skin;
+
+<span class="nc" id="L33">    public PlayerScreen(MainGame game) {</span>
+<span class="nc" id="L34">        final float NAME_BOX_WIDTH = 300f;</span>
+<span class="nc" id="L35">        final float NAME_BOX_HEIGHT = 50f;</span>
+
+<span class="nc" id="L37">        this.game = game;</span>
+<span class="nc" id="L38">        batch = game.getBatch();</span>
+<span class="nc" id="L39">        skin = game.getSkin();</span>
+<span class="nc" id="L40">        Gdx.input.setInputProcessor(playerScreenStage);</span>
+
+        // ----- UI ------ //
+<span class="nc" id="L43">        Table uiLayout = new Table();</span>
+<span class="nc" id="L44">        nameBox = new TextField(&quot;&quot;, skin);</span>
+<span class="nc" id="L45">        Label Title = new Label(&quot;Enter your name&quot;, skin, &quot;header&quot;);</span>
+<span class="nc" id="L46">        Label maxCharInfo = new Label(&quot;Max characters: &quot; + MAX_NAME_LENGTH, skin);</span>
+
+<span class="nc" id="L48">        uiLayout.setFillParent(true);</span>
+<span class="nc" id="L49">        playerScreenStage.addActor(uiLayout);</span>
+
+        // UI - Layout
+<span class="nc" id="L52">        uiLayout.add(Title);</span>
+<span class="nc" id="L53">        uiLayout.row();</span>
+<span class="nc" id="L54">        uiLayout.add(nameBox).size(NAME_BOX_WIDTH, NAME_BOX_HEIGHT);</span>
+<span class="nc" id="L55">        uiLayout.row();</span>
+<span class="nc" id="L56">        uiLayout.add(maxCharInfo).bottom();</span>
+<span class="nc" id="L57">    }</span>
+
+    @Override
+    public void resize(int width, int height) {
+        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
+        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
+<span class="nc bnc" id="L63" title="All 4 branches missed.">        if(width &lt;= 0 || height &lt;= 0) return;</span>
+
+<span class="nc" id="L65">        viewport.update(width, height, true);</span>
+<span class="nc" id="L66">        playerScreenStage.getViewport().update(width, height);</span>
+<span class="nc" id="L67">    }</span>
+
+    @Override
+    public void render(float delta) {
+        // Screen drawn here. &quot;delta&quot; is the time since last render in seconds.
+        // called over and over ~60 times per second
+<span class="nc" id="L73">        String nameInput = nameBox.getText();</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {</span>
+<span class="nc bnc" id="L75" title="All 4 branches missed.">            if (!nameInput.isEmpty() &amp;&amp; nameInput.length() &lt;= MAX_NAME_LENGTH){</span>
+
+<span class="nc" id="L77">                game.setPlayer(nameInput.strip());</span>
+<span class="nc" id="L78">                game.setScreen(new GameScreen(game));</span>
+<span class="nc" id="L79">                dispose();</span>
+<span class="nc" id="L80">                return; //stops rendering</span>
+            }
+        }
+
+        // clears screen and applies centred viewport
+<span class="nc" id="L85">        ScreenUtils.clear(Color.BLACK);</span>
+<span class="nc" id="L86">        viewport.apply();</span>
+<span class="nc" id="L87">        batch.setProjectionMatrix(viewport.getCamera().combined);</span>
+
+<span class="nc" id="L89">        playerScreenStage.act(delta);</span>
+<span class="nc" id="L90">        playerScreenStage.draw();</span>
+<span class="nc" id="L91">    }</span>
+
+    // Clears stage and ui skin
+    @Override
+    public void dispose() {
+<span class="nc" id="L96">        playerScreenStage.dispose();</span>
+<span class="nc" id="L97">        skin.dispose();</span>
+<span class="nc" id="L98">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

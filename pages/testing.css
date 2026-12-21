@@ -133,6 +133,34 @@ hr {
     padding-right: 1rem;
 }
 
+.requirements-table td.req-list {
+    white-space: nowrap;
+}
+
+.requirements-table.manual-table {
+    min-width: 1000px;
+}
+
+.requirements-table.manual-table th:nth-child(1),
+.requirements-table.manual-table td:nth-child(1) {
+    width: 120px;
+}
+
+.requirements-table.manual-table th:nth-child(2),
+.requirements-table.manual-table td:nth-child(2) {
+    width: 190px;
+}
+
+.requirements-table.manual-table th:nth-child(3),
+.requirements-table.manual-table td:nth-child(3) {
+    width: auto;
+}
+
+.requirements-table.manual-table th:nth-child(6),
+.requirements-table.manual-table td:nth-child(6) {
+    width: 90px;
+}
+
 .requirements-table code {
     background-color: var(--background-black-colour);
     color: var(--white);

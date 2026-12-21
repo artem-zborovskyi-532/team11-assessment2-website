@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeedProjectile.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">SeedProjectile.java</span></div><h1>SeedProjectile.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Vector2;
+
+public class SeedProjectile extends Entity{
+
+    private static final float SEED_SPEED = 300f;
+    private final Vector2 velocity;
+    private static final float CALORIES = 2f;    // how full the seed makes the goose
+    private final float rotation;
+
+    /**
+     * Creates the entities rectangle and sets its attributes
+     * Hitbox.x or Hitbox.y gives the bottom left of the circle.
+     *
+     * @param x            pos of bottom left
+     * @param y            pos of bottom left
+     * @param w            texture width
+     * @param h            texture height
+     * @param texture      the image associated with the entity that will be drawn on screen
+     * @param HITBOX_SCALE scales the hitbox
+     * @param direction    vector expressing the direction in which the seed should go
+     */
+    public SeedProjectile(float x, float y, float w, float h, Texture texture, float HITBOX_SCALE, Vector2 direction) {
+<span class="fc" id="L27">        super(x, y, w, h, texture, HITBOX_SCALE);</span>
+
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (direction.isZero()) direction.set(0, 1);</span>
+
+<span class="fc" id="L31">        velocity = new Vector2(direction).nor();</span>
+<span class="fc" id="L32">        rotation = velocity.angleDeg();</span>
+<span class="fc" id="L33">    }</span>
+
+    public SeedProjectile(float x, float y, float w, float h, Texture texture, float HITBOX_SCALE, Vector2 direction, Player player) {
+<span class="nc" id="L36">        super(x, y, w, h, texture, HITBOX_SCALE);</span>
+
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (direction.isZero()) direction.set(0, 1);</span>
+
+<span class="nc" id="L40">        velocity = new Vector2(direction).nor();</span>
+<span class="nc" id="L41">        rotation = velocity.angleDeg();</span>
+<span class="nc" id="L42">    }</span>
+
+    @Override
+    void update(float delta) {
+<span class="fc" id="L46">        hitbox.x += velocity.x * delta * SEED_SPEED;</span>
+<span class="fc" id="L47">        hitbox.y += velocity.y * delta * SEED_SPEED;</span>
+<span class="fc" id="L48">    }</span>
+
+    @Override
+    public void draw(Batch batch) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (texture == null) return;</span>
+        // allows us to apply rotation so the seed faces the way its going
+<span class="fc" id="L54">        batch.draw(texture, getX(), getY(),</span>
+<span class="fc" id="L55">                getWidth()/2f, getHeight()/2f, getWidth(), getHeight(),</span>
+<span class="fc" id="L56">                1f, 1f, rotation, 0, 0, texture.getWidth(), texture.getHeight(),</span>
+                false, false);
+<span class="fc" id="L58">    }</span>
+
+    // getters
+    /**
+     * Calories = damage, Fullness = health
+     * @return the 'calories' AKA damage value of the seed
+     */
+    public float getCalories() {
+<span class="fc" id="L66">        return CALORIES;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
