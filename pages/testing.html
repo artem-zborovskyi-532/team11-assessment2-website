@@ -32,6 +32,10 @@
             <li>
                 <a class="link" href="#new-journal">4. New Functionality Testing Journal</a>
             </li>
+
+            <li>
+                <a class="link" href="#changes-journal">5. Changes Testing Journal</a>
+            </li>
         </ul>
 
         <div class="information-unit">
@@ -1114,6 +1118,146 @@
                 so <code>changeScore</code> needs to be called when an item is used.
                 MT-LB-02 fails because the leaderboard does not keep scores between launches,
                 so UR_LEADERBOARD cannot show the best previous scores; the saved preferences need to be checked to find why they are lost.
+            </p>
+        </div>
+
+        <div class="information-unit">
+            <h2 id="changes-journal">5. Changes Testing Journal</h2>
+
+            <p>
+                This round tests the changes made to the inherited code, which are described and justified in the change report.
+                The single items and events counter was split into two counters held by a new <code>GameCounter</code> class.
+                The statue was moved into an event system, with an abstract <code>HiddenEvent</code> class, an <code>EventManager</code>
+                that triggers and counts each event once, a <code>StatueEvent</code> and a new <code>ItemComboEvent</code>
+                for using the shield and heal together. A <code>StatsPanel</code> was added to the HUD to show the player's stats,
+                active effects and the change made by each pickup as text. The pickup pool is now reset at the start of each game,
+                so a revive can appear in every game, and the HUD boxes were changed to translucent black with white text.
+                The three inherited defects found in section 3 were also fixed in the game code.
+                All of the new logic sits in classes that do not need a GL context, so it was tested automatically with JUnit and Mockito.
+                The item tests that previously replaced <code>GameScreen</code> with <code>mockStatic</code> now check a mock
+                <code>GameCounter</code> instead, so no static mocking is needed any more.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/GameCounterTest-v1.java" download class="download-btn">GameCounterTest</a>
+                <a href="../test-files/EventManagerTest-v1.java" download class="download-btn">EventManagerTest</a>
+                <a href="../test-files/StatueEventTest-v1.java" download class="download-btn">StatueEventTest</a>
+                <a href="../test-files/ItemComboEventTest-v1.java" download class="download-btn">ItemComboEventTest</a>
+                <a href="../test-files/StatsPanelTest-v1.java" download class="download-btn">StatsPanelTest</a>
+                <a href="../test-files/InitialItemTest-v2.java" download class="download-btn">InitialItemTest (updated)</a>
+                <a href="../test-files/ItemEffectsTest-v2.java" download class="download-btn">ItemEffectsTest (updated)</a>
+                <a href="../test-files/NewItemsTest-v2.java" download class="download-btn">NewItemsTest (updated)</a>
+                <a href="../test-files/PickUpItemTest-v2.java" download class="download-btn">PickUpItemTest (updated)</a>
+                <a href="../test-files/PlayerTest-v2.java" download class="download-btn">PlayerTest (updated)</a>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Req ID</th>
+                            <th scope="col">Test(s)</th>
+                            <th scope="col">Type</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">UR_COUNTER</td>
+                            <td><code>GameCounterTest</code> (11 tests: both counts start at zero, each count only changes with its own call, reset for a new game)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_ITEM_COUNTER</td>
+                            <td><code>InitialItemTest.usedItemIsCounted</code>, <code>unusedItemIsNotCounted</code>, <code>cooldownPressesAreNotCounted</code>; <code>ItemEffectsTest.healItemIncrementsCounter</code>, <code>shieldItemIncrementsCounter</code>; <code>NewItemsTest.premiumSeedsIncrementsCounter</code>, <code>multiShotIncrementsCounter</code>, <code>speedBoostIncrementsCounter</code>; <code>EventManagerTest.eventNotCountedAsItem</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_EVENT_COUNTER</td>
+                            <td><code>EventManagerTest.eventCountedOnce</code>, <code>untriggeredEventNotCounted</code>, <code>eachEventCounted</code>; <code>StatueEventTest.breakingCountsOneEvent</code>; <code>ItemComboEventTest.comboCountedOnce</code>; <code>ItemEffectsTest.healItemDoesNotCountAsEvent</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_EVENTS</td>
+                            <td><code>EventManagerTest</code> (11 tests), <code>StatueEventTest</code> (12 tests) and <code>ItemComboEventTest</code> (6 tests)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_HIDDEN_EVENTS</td>
+                            <td><code>EventManagerTest.notTriggeredWithoutCondition</code>, <code>triggeredOnceWhenConditionMet</code>, <code>effectsUpdateAfterTriggering</code>, <code>hiddenEventNotDrawnBeforeTrigger</code>, <code>hiddenEventDrawnAfterTrigger</code>; <code>StatueEventTest.triggeredAfterThreeHits</code>, <code>notTriggeredAfterTwoHits</code>, <code>rapidHitsCountOnce</code>, <code>hitCountsAfterCooldown</code>; <code>ItemComboEventTest.bothTrigger</code>, <code>shieldAloneDoesNotTrigger</code>, <code>healingAloneDoesNotTrigger</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_EVENT_BALANCE</td>
+                            <td><code>StatueEventTest.statueIsHarmful</code>, <code>brokenStatueSpawnsLongBoi</code>, <code>longBoiSpawnsOnInterval</code>; <code>ItemComboEventTest.comboIsBeneficial</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">QR_COLOUR</td>
+                            <td><code>StatsPanelTest.shieldShownAsText</code>, <code>healingShownAsText</code>, <code>noEffectsWhenInactive</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">QR_APPEARANCE</td>
+                            <td><code>StatsPanelTest.listsBaseStats</code>, <code>healthFollowsDamage</code>, <code>boostsShownAsText</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_FLOOR_ITEMS</td>
+                            <td><code>StatsPanelTest.statsFollowPickups</code>, <code>changeListedUnderStats</code>, <code>changesListedInOrder</code>, <code>changeExpires</code>, <code>emptyChangeIgnored</code>; <code>PickUpItemTest.eachPickupDescribesChange</code>, <code>unknownItemHasNoDescription</code>, <code>resetRestoresRevive</code>, <code>reviveOfferedAgainAfterReset</code>, <code>removingReviveDoesNotChangeFullList</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Summary of results</h3>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Measure</th>
+                            <th scope="col">Result</th>
+                            <th scope="col">Source</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">Tests run</td>
+                            <td>272 tests: 271 passed, 1 failed, 0 skipped</td>
+                            <td><a class="link" target="_blank" href="../test-reports/report-3/results/index.html">Test results</a></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">Coverage</td>
+                            <td>44% instructions, 58% branches overall. The new classes are 82-100% (GameCounter, StatueEvent and ItemComboEvent 100%, EventManager 97%, HiddenEvent 93%, StatsPanel 82%, where the uncovered part is drawing); GameScreen and the other screens are covered by manual tests</td>
+                            <td><a class="link" target="_blank" href="../test-reports/report-3/coverage/index.html">Coverage report</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                The three tests that failed in section 3 now pass, with no change to the tests themselves.
+                <code>PlayerTest.resetClearsHits</code> passes because <code>Player.reset()</code> now sets <code>hits</code> back to 0.
+                <code>PlayerTest.healingDoesNotExceedMax</code> passes because <code>Player.update()</code> now keeps health between 0 and
+                <code>MAX_HEALTH</code> after healing, so healing alone or together with the shield can no longer take health above 10.
+                <code>GooseTest.fullGooseDespawnsWhenFarRight</code> passes because <code>Goose.update()</code> now compares the
+                absolute distance to the player, so full geese that run off to the right or upwards despawn as well.
+                The one remaining failure, <code>ScoreTest.nonNumericStringRejected</code>, is described in section 4 and is still unfixed.
+                <code>NewItemsTest.multiShotIncrementsCounter</code>, which failed in section 4, now passes, because every
+                item is counted by <code>InitialItem</code> itself. <code>PlayerTest.bothItemsCountOnce</code> was removed,
+                as the shield and heal combination is now counted as an event and is tested by <code>ItemComboEventTest</code>.
             </p>
         </div>
     </div>

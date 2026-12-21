@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LeaderboardScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">LeaderboardScreen.java</span></div><h1>LeaderboardScreen.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.prefs.InvalidPreferencesFormatException;
+
+
+/** Second screen of the application. Displayed after ControlScreen
+ *  Asks player for a name to store their score under.
+ **/
+public class LeaderboardScreen extends ScreenAdapter {
+
+    private final MainGame game;
+    private final Batch batch;
+<span class="nc" id="L29">    private final Viewport viewport = new ScreenViewport();</span>
+<span class="nc" id="L30">    private final GlyphLayout layout = new GlyphLayout();</span>
+<span class="nc" id="L31">    private final Stage leaderboardScreenStage = new Stage(viewport);</span>
+    private final Skin skin;
+
+<span class="nc" id="L34">    public LeaderboardScreen(MainGame game) throws InvalidPreferencesFormatException {</span>
+        // ----- Constants ----- //
+<span class="nc" id="L36">        final int LEADERBOARD_HEIGHT = 500;</span>
+<span class="nc" id="L37">        final float LEADERBOARD_SPACING = 20f;</span>
+<span class="nc" id="L38">        final float LINE_SPACING = 20f;</span>
+
+<span class="nc" id="L40">        this.game = game;</span>
+<span class="nc" id="L41">        batch = game.getBatch();</span>
+<span class="nc" id="L42">        skin = game.getSkin();</span>
+<span class="nc" id="L43">        Preferences leaderboard = Gdx.app.getPreferences(&quot;Leaderboard&quot;);</span>
+<span class="nc" id="L44">        Gdx.input.setInputProcessor(leaderboardScreenStage);</span>
+
+        // ----- UI ------ //
+<span class="nc" id="L47">        Table uiLayout = new Table(skin);</span>
+<span class="nc" id="L48">        Label header = new Label(&quot;Leaderboard&quot;, skin, &quot;header&quot;);</span>
+<span class="nc" id="L49">        Label continueText = new Label(&quot;press space to continue&quot;, skin);</span>
+<span class="nc" id="L50">        VerticalGroup boardDisplay = new VerticalGroup();</span>
+        ScrollPane boardScroll;
+
+        // UI - Configure Leaderboard List container
+<span class="nc" id="L54">        boardDisplay.expand(true);</span>
+<span class="nc" id="L55">        boardDisplay.wrap(false);</span>
+<span class="nc" id="L56">        boardDisplay.space(LEADERBOARD_SPACING);</span>
+
+        // UI - Configure Root table layout
+<span class="nc" id="L59">        uiLayout.setFillParent(true);</span>
+<span class="nc" id="L60">        uiLayout.add(header).top();</span>
+<span class="nc" id="L61">        uiLayout.row();</span>
+<span class="nc" id="L62">        uiLayout.add(continueText).top();</span>
+<span class="nc" id="L63">        uiLayout.row();</span>
+<span class="nc" id="L64">        uiLayout.add(boardDisplay).left();</span>
+<span class="nc" id="L65">        uiLayout.row();</span>
+
+        // Safely get saved leaderboard data
+<span class="nc" id="L68">        HashMap&lt;String, Integer&gt;  leaderboardMap = GooseUtil.safeExtractScore((HashMap&lt;String, ?&gt;) leaderboard.get());</span>
+<span class="nc" id="L69">        ArrayList&lt;Map.Entry&lt;String, Integer&gt;&gt; leaderList = new ArrayList&lt;&gt;(leaderboardMap.entrySet());</span>
+<span class="nc" id="L70">        leaderList.sort(Map.Entry.&lt;String, Integer&gt;comparingByValue().reversed());  // sort by score high to low</span>
+
+        // Adding leaderboard entries to UI
+<span class="nc" id="L73">        int entryPosition = 1;</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        for (Map.Entry&lt;String, Integer&gt; entry : leaderList){</span>
+<span class="nc" id="L75">            HorizontalGroup newLine = new HorizontalGroup();</span>
+<span class="nc" id="L76">            newLine.expand(true);</span>
+<span class="nc" id="L77">            newLine.wrap(false);</span>
+<span class="nc" id="L78">            newLine.space(LINE_SPACING);</span>
+<span class="nc" id="L79">            newLine.addActor(new Label(entryPosition + &quot;.&quot;, skin));</span>
+
+<span class="nc" id="L81">            String name = entry.getKey();</span>
+<span class="nc" id="L82">            newLine.addActor(new Label(name, skin));</span>
+<span class="nc" id="L83">            Integer score = entry.getValue();</span>
+<span class="nc" id="L84">            newLine.addActor(new Label(Integer.toString(score), skin));</span>
+
+<span class="nc" id="L86">            boardDisplay.addActor(newLine);</span>
+<span class="nc" id="L87">            entryPosition++;</span>
+<span class="nc" id="L88">        }</span>
+
+        // UI - Configure Scrolling for Leaderboard list
+<span class="nc" id="L91">        boardScroll = new ScrollPane(boardDisplay, skin);</span>
+<span class="nc" id="L92">        boardScroll.setScrollingDisabled(true, false);</span>
+<span class="nc" id="L93">        boardScroll.setFadeScrollBars(false);</span>
+<span class="nc" id="L94">        uiLayout.add(boardScroll).height(LEADERBOARD_HEIGHT);</span>
+
+<span class="nc" id="L96">        leaderboardScreenStage.addActor(uiLayout);</span>
+<span class="nc" id="L97">    }</span>
+
+    @Override
+    public void resize(int width, int height) {
+        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
+        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
+<span class="nc bnc" id="L103" title="All 4 branches missed.">        if(width &lt;= 0 || height &lt;= 0) return;</span>
+
+<span class="nc" id="L105">        viewport.update(width, height, true);</span>
+<span class="nc" id="L106">        leaderboardScreenStage.getViewport().update(width, height);</span>
+<span class="nc" id="L107">    }</span>
+
+    @Override
+    public void render(float delta) {
+        // Screen drawn here. &quot;delta&quot; is the time since last render in seconds.
+        // called over and over ~60 times per second
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {</span>
+<span class="nc" id="L114">            game.setScreen(new GameScreen(game));</span>
+<span class="nc" id="L115">            dispose();</span>
+<span class="nc" id="L116">            return; //stops rendering</span>
+        }
+
+        // clears screen and applies centred viewport
+<span class="nc" id="L120">        ScreenUtils.clear(Color.BLACK);</span>
+<span class="nc" id="L121">        viewport.apply();</span>
+<span class="nc" id="L122">        batch.setProjectionMatrix(viewport.getCamera().combined);</span>
+
+<span class="nc" id="L124">        leaderboardScreenStage.act(delta);</span>
+<span class="nc" id="L125">        leaderboardScreenStage.draw();</span>
+<span class="nc" id="L126">    }</span>
+
+    // Clears stage and ui skin
+    @Override
+    public void dispose() {
+<span class="nc" id="L131">        leaderboardScreenStage.dispose();</span>
+<span class="nc" id="L132">        skin.dispose();</span>
+<span class="nc" id="L133">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
