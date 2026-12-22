@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainGame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">MainGame.java</span></div><h1>MainGame.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+
+/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms.
+ *  This class runs first, it calls create() implicitly which sets current
+ *  screen to ControlScreen.
+ **/
+<span class="fc" id="L14">public class MainGame extends Game {</span>
+
+    private Batch batch;
+    private Skin skin;
+
+    private String player;
+<span class="fc" id="L20">    private Integer score = 0;</span>
+
+    @Override
+    public void create() {
+<span class="fc" id="L24">        batch = new SpriteBatch();</span>
+<span class="fc" id="L25">        skin = UISkin.create();</span>
+<span class="fc" id="L26">        setScreen(new ControlScreen(this));</span>
+<span class="fc" id="L27">    }</span>
+
+    // when game closes destroys loaded assets
+    @Override
+    public void dispose() {
+<span class="nc" id="L32">        super.dispose();</span>
+<span class="nc" id="L33">        batch.dispose();</span>
+<span class="nc" id="L34">    }</span>
+
+    // getters for class attributes - batch, shapeRenderer, font
+<span class="fc" id="L37">    public Batch getBatch() { return batch; }</span>
+
+    public Skin getSkin() {
+<span class="fc" id="L40">        return skin;</span>
+    }
+
+    public String getPlayer() {
+<span class="fc" id="L44">        return player;</span>
+    }
+
+    public void setPlayer(String player) {
+<span class="fc" id="L48">        this.player = player;</span>
+<span class="fc" id="L49">    }</span>
+
+    public int getScore() {
+<span class="fc" id="L52">        return score;</span>
+    }
+    public void resetScore() {
+<span class="fc" id="L55">        score = 0;</span>
+<span class="fc" id="L56">    }</span>
+
+    public void changeScore(int scoreChange){
+        // account for negative score changes to prevent negative score (don't want to be too mean)
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (score + scoreChange &gt; 0){</span>
+<span class="fc" id="L61">            score += scoreChange;</span>
+        } else {
+<span class="fc" id="L63">            score = 0;</span>
+        }
+<span class="fc" id="L65">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

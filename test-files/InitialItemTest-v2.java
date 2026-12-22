@@ -19,6 +19,8 @@ class InitialItemTest {
         }
         @Override
         public void use() { uses++; }
+        @Override
+        public String getName() { return "Counting"; }
     }
 
     private CountingItem item;

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AchievementTracker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">AchievementTracker.java</span></div><h1>AchievementTracker.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Tracks one player's progress towards each achievement and records the ones they earn.
+ * GameScreen reports what happens during a game; achievements already earned, including in
+ * earlier games, are never earned again. The win streak carries over from one game to the next.
+ */
+public class AchievementTracker {
+
+    public static final int WIN_STREAK_TARGET = 2;
+    public static final int DISPERSE_TARGET = 15;
+    public static final float DISPERSE_WINDOW = 5f;
+    public static final int PICKUP_TARGET = 20;
+
+<span class="fc" id="L22">    private final EnumSet&lt;Achievement&gt; earned = EnumSet.noneOf(Achievement.class);</span>
+<span class="fc" id="L23">    private final List&lt;Achievement&gt; newlyEarned = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L24">    private final ArrayDeque&lt;Float&gt; dispersals = new ArrayDeque&lt;&gt;();</span>
+    private int winStreak;
+    private int pickups;
+    private boolean hitGoose;
+
+<span class="fc" id="L29">    public AchievementTracker(Set&lt;Achievement&gt; alreadyEarned, int winStreak) {</span>
+<span class="fc" id="L30">        earned.addAll(alreadyEarned);</span>
+<span class="fc" id="L31">        this.winStreak = winStreak;</span>
+<span class="fc" id="L32">    }</span>
+
+    public void startGame() {
+<span class="fc" id="L35">        dispersals.clear();</span>
+<span class="fc" id="L36">        pickups = 0;</span>
+<span class="fc" id="L37">        hitGoose = false;</span>
+<span class="fc" id="L38">    }</span>
+
+    public void gooseDispersed(float time) {
+<span class="fc" id="L41">        dispersals.addLast(time);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        while (time - dispersals.peekFirst() &gt; DISPERSE_WINDOW) dispersals.pollFirst();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (dispersals.size() &gt;= DISPERSE_TARGET) unlock(Achievement.RUSH_HOUR);</span>
+<span class="fc" id="L44">    }</span>
+
+    public void gooseHit() {
+<span class="fc" id="L47">        hitGoose = true;</span>
+<span class="fc" id="L48">    }</span>
+
+    public void comboTriggered() {
+<span class="fc" id="L51">        unlock(Achievement.DOUBLE_UP);</span>
+<span class="fc" id="L52">    }</span>
+
+    public void pickupCollected() {
+<span class="fc" id="L55">        pickups++;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (pickups &gt;= PICKUP_TARGET) unlock(Achievement.COLLECTOR);</span>
+<span class="fc" id="L57">    }</span>
+
+    public void gameEnded(boolean won) {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (!won) {</span>
+<span class="fc" id="L61">            winStreak = 0;</span>
+<span class="fc" id="L62">            return;</span>
+        }
+<span class="fc" id="L64">        winStreak++;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (winStreak &gt;= WIN_STREAK_TARGET) unlock(Achievement.BACK_TO_BACK);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (!hitGoose) unlock(Achievement.HANDS_OFF);</span>
+<span class="fc" id="L67">    }</span>
+
+    private void unlock(Achievement achievement) {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (earned.add(achievement)) newlyEarned.add(achievement);</span>
+<span class="fc" id="L71">    }</span>
+
+    public List&lt;Achievement&gt; takeNewlyEarned() {
+<span class="fc" id="L74">        List&lt;Achievement&gt; taken = new ArrayList&lt;&gt;(newlyEarned);</span>
+<span class="fc" id="L75">        newlyEarned.clear();</span>
+<span class="fc" id="L76">        return taken;</span>
+    }
+
+    public boolean isEarned(Achievement achievement) {
+<span class="fc" id="L80">        return earned.contains(achievement);</span>
+    }
+
+    public Set&lt;Achievement&gt; getEarned() {
+<span class="fc" id="L84">        return Collections.unmodifiableSet(earned);</span>
+    }
+
+    public int getWinStreak() {
+<span class="fc" id="L88">        return winStreak;</span>
+    }
+
+    public int getPickups() {
+<span class="fc" id="L92">        return pickups;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

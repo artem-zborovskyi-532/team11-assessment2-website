@@ -7,6 +7,7 @@ public class Statue extends Entity{
 <span class="fc" id="L7">    private final float HIT_COOLDOWN = 0.5f;</span>
 <span class="fc" id="L8">    private final int MAX_HITS = 3;// max hits before statue breaks</span>
     private final Texture brokenTexture;
+    private final GameCounter counter;
 
     // Values
     private int statueIntegreity;
@@ -26,33 +27,35 @@ public class Statue extends Entity{
      * @param normal normal texture
      * @param brokenTexture texture when brokenTexture
      * @param HITBOX_SCALE scale of hitbox
+     * @param counter counts the statue as an event when it breaks
      */
-    public Statue(float x, float y, float w, float h, Texture normal, Texture brokenTexture, float HITBOX_SCALE) {
-<span class="fc" id="L31">        super(x, y, w, h, normal, HITBOX_SCALE);</span>
-<span class="fc" id="L32">        statueIntegreity = MAX_HITS;</span>
-<span class="fc" id="L33">        this.brokenTexture = brokenTexture;</span>
-<span class="fc" id="L34">        Broken = false;</span>
-<span class="fc" id="L35">    }</span>
+    public Statue(float x, float y, float w, float h, Texture normal, Texture brokenTexture, float HITBOX_SCALE, GameCounter counter) {
+<span class="fc" id="L33">        super(x, y, w, h, normal, HITBOX_SCALE);</span>
+<span class="fc" id="L34">        statueIntegreity = MAX_HITS;</span>
+<span class="fc" id="L35">        this.brokenTexture = brokenTexture;</span>
+<span class="fc" id="L36">        this.counter = counter;</span>
+<span class="fc" id="L37">        Broken = false;</span>
+<span class="fc" id="L38">    }</span>
 
     @Override
     void update(float delta) {
-<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (hitTimer &gt; 0) hitTimer -= delta;</span>
-<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (statueIntegreity &lt;= 0) {</span>
-<span class="fc" id="L41">            setTexture(brokenTexture);</span>
-<span class="fc" id="L42">            Broken = true;</span>
-<span class="fc" id="L43">            GameScreen.incrementTriggered(); // only triggers once as statue stops updating when broken</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (hitTimer &gt; 0) hitTimer -= delta;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (statueIntegreity &lt;= 0) {</span>
+<span class="fc" id="L44">            setTexture(brokenTexture);</span>
+<span class="fc" id="L45">            Broken = true;</span>
+<span class="fc" id="L46">            counter.eventTriggered(); // only triggers once as statue stops updating when broken</span>
         }
-<span class="fc" id="L45">    }</span>
+<span class="fc" id="L48">    }</span>
 
     public void hit() {
-<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (hitTimer &lt;= 0) {</span>
-<span class="fc" id="L49">            statueIntegreity--;</span>
-<span class="fc" id="L50">            hitTimer = HIT_COOLDOWN;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (hitTimer &lt;= 0) {</span>
+<span class="fc" id="L52">            statueIntegreity--;</span>
+<span class="fc" id="L53">            hitTimer = HIT_COOLDOWN;</span>
         }
-<span class="fc" id="L52">    }</span>
+<span class="fc" id="L55">    }</span>
 
     public boolean isBroken() {
-<span class="fc" id="L55">        return Broken;</span>
+<span class="fc" id="L58">        return Broken;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

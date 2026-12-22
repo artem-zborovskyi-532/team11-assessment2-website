@@ -51,14 +51,17 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
     public int getScore() {
 <span class="fc" id="L52">        return score;</span>
     }
+    public void resetScore() {
+<span class="fc" id="L55">        score = 0;</span>
+<span class="fc" id="L56">    }</span>
 
     public void changeScore(int scoreChange){
         // account for negative score changes to prevent negative score (don't want to be too mean)
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (score + scoreChange &gt; 0){</span>
-<span class="fc" id="L58">            score += scoreChange;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (score + scoreChange &gt; 0){</span>
+<span class="fc" id="L61">            score += scoreChange;</span>
         } else {
-<span class="fc" id="L60">            score = 0;</span>
+<span class="fc" id="L63">            score = 0;</span>
         }
-<span class="fc" id="L62">    }</span>
+<span class="fc" id="L65">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

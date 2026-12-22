@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlayerScores.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">PlayerScores.java</span></div><h1>PlayerScores.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.prefs.InvalidPreferencesFormatException;
+
+/**
+ * Keeps the best scores of one player, highest first, and converts them to and from the
+ * text stored in the leaderboard preferences, for example &quot;120,90,40&quot;.
+ * A new score is placed above any equal score already saved, so the newest game is the one
+ * shown when scores are tied.
+ */
+public final class PlayerScores {
+
+    public static final int MAX_SCORES = 5;
+
+    private PlayerScores() { }
+
+    public static List&lt;Integer&gt; parse(String saved) throws InvalidPreferencesFormatException {
+<span class="fc" id="L20">        List&lt;Integer&gt; scores = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (saved == null || saved.isBlank()) return scores;</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (String part : saved.split(&quot;,&quot;)) {</span>
+            try {
+<span class="fc" id="L24">                scores.add(Integer.parseInt(part.strip()));</span>
+<span class="fc" id="L25">            } catch (NumberFormatException e) {</span>
+<span class="fc" id="L26">                throw new InvalidPreferencesFormatException(e);</span>
+<span class="fc" id="L27">            }</span>
+        }
+<span class="fc" id="L29">        scores.sort((a, b) -&gt; Integer.compare(b, a));</span>
+<span class="fc" id="L30">        return scores;</span>
+    }
+
+    public static String format(List&lt;Integer&gt; scores) {
+<span class="fc" id="L34">        StringBuilder text = new StringBuilder();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for (int i = 0; i &lt; scores.size(); i++) {</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (i &gt; 0) text.append(',');</span>
+<span class="fc" id="L37">            text.append(scores.get(i));</span>
+        }
+<span class="fc" id="L39">        return text.toString();</span>
+    }
+
+    public static int insertionIndex(List&lt;Integer&gt; best, int score) {
+<span class="fc" id="L43">        int index = 0;</span>
+<span class="fc bfc" id="L44" title="All 4 branches covered.">        while (index &lt; best.size() &amp;&amp; best.get(index) &gt; score) index++;</span>
+<span class="fc" id="L45">        return index;</span>
+    }
+
+    public static List&lt;Integer&gt; addScore(List&lt;Integer&gt; best, int score) {
+<span class="fc" id="L49">        List&lt;Integer&gt; updated = new ArrayList&lt;&gt;(best);</span>
+<span class="fc" id="L50">        updated.add(insertionIndex(best, score), score);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        while (updated.size() &gt; MAX_SCORES) updated.remove(updated.size() - 1);</span>
+<span class="fc" id="L52">        return updated;</span>
+    }
+
+    public static int rankOf(List&lt;Integer&gt; best, int score) {
+<span class="fc" id="L56">        return best.indexOf(score);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

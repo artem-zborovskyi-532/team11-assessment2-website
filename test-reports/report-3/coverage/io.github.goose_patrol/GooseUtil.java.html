@@ -140,14 +140,18 @@ import java.util.prefs.InvalidPreferencesFormatException;
             // converting unknown object to string then parsing to int
             // because LibGdX stores preferences as string
 <span class="fc bfc" id="L142" title="All 2 branches covered.">            if (unconvertedScore instanceof String convertedScore){</span>
-<span class="fc" id="L143">                cleanedString.put(entry.getKey(), Integer.parseInt(convertedScore));</span>
+                try {
+<span class="fc" id="L144">                    cleanedString.put(entry.getKey(), Integer.parseInt(convertedScore));</span>
+<span class="fc" id="L145">                } catch (NumberFormatException e) {</span>
+<span class="fc" id="L146">                    throw new InvalidPreferencesFormatException(e);</span>
+<span class="fc" id="L147">                }</span>
             } else {
-<span class="fc" id="L145">                throw new InvalidPreferencesFormatException(&quot;&quot;&quot;</span>
+<span class="fc" id="L149">                throw new InvalidPreferencesFormatException(&quot;&quot;&quot;</span>
                         Read noninteger data from the leaderboard: reset data after fixing issue
                         &quot;&quot;&quot;);
             }
-<span class="fc" id="L149">        }</span>
-<span class="fc" id="L150">        return cleanedString;</span>
+<span class="fc" id="L153">        }</span>
+<span class="fc" id="L154">        return cleanedString;</span>
     }
 
 
@@ -156,14 +160,14 @@ import java.util.prefs.InvalidPreferencesFormatException;
      * @return Color
      */
     public static Color rainbowColors() {
-<span class="fc" id="L159">        colorTimer += Gdx.graphics.getDeltaTime() * 60f;</span>
-<span class="fc" id="L160">        float hue = colorTimer % 360f; // creates hue based off game uptime</span>
+<span class="fc" id="L163">        colorTimer += Gdx.graphics.getDeltaTime() * 60f;</span>
+<span class="fc" id="L164">        float hue = colorTimer % 360f; // creates hue based off game uptime</span>
 
-<span class="fc" id="L162">        Color color = new Color();     // color object</span>
-<span class="fc" id="L163">        color.fromHsv(hue, 1f, 1f);    // HSV to RGB</span>
-<span class="fc" id="L164">        color.a = 1f;                  // alpha from 0f to 1f</span>
+<span class="fc" id="L166">        Color color = new Color();     // color object</span>
+<span class="fc" id="L167">        color.fromHsv(hue, 1f, 1f);    // HSV to RGB</span>
+<span class="fc" id="L168">        color.a = 1f;                  // alpha from 0f to 1f</span>
 
-<span class="fc" id="L166">        return color;</span>
+<span class="fc" id="L170">        return color;</span>
     }
 
 

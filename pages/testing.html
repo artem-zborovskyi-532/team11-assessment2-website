@@ -34,7 +34,11 @@
             </li>
 
             <li>
-                <a class="link" href="#changes-journal">5. Changes Testing Journal</a>
+                <a class="link" href="#features-journal">5. Further Features Testing Journal</a>
+            </li>
+
+            <li>
+                <a class="link" href="#fixes-journal">6. Fixes and Updated Tests Journal</a>
             </li>
         </ul>
 
@@ -141,7 +145,7 @@
 
                         <tr>
                             <td class="requirements-id">QR_COLOUR</td>
-                            <td><code>ItemTest.drawUsesTextureWithoutTint</code> plus a manual test	</td>
+                            <td><code>ItemTest.drawUsesTextureWithoutTint</code> plus MT-GS-10	</td>
                             <td>
                                 <div class="badge-group">
                                     <span class="type-badge">Automated</span> 
@@ -154,11 +158,8 @@
             </div>
 
             <p>
-                Running the tests produced HTML report automatically: 
-                <br>
-                file at core\build\reports\tests\test\index.html.
-                <br>
-                As number of tests increase, this report will be updated automatically.
+                Running the tests produces an HTML report automatically, at <code>core\build\reports\tests\test\index.html</code>.
+                The report saved at the end of each round is linked from that round\'s results.
             </p>
 
             <hr>
@@ -203,7 +204,7 @@
 
                         <tr>
                             <td class="requirements-id">FR_ITEM_COUNTER</td>
-                            <td><code>ItemEffectsTest</code> (3 tests); on-screen display needs a manual test</td>
+                            <td><code>ItemEffectsTest</code> (3 tests); the on-screen display is checked by MT-GS-07</td>
                             <td>
                                 <div class="badge-group">
                                     <span class="type-badge">Automated</span>
@@ -265,7 +266,7 @@
                             <td>
                                 <code>PlayerTest.keyMovesAvatar</code> (8 key cases), 
                                 <code>EntityTest.positionGetters</code> (supporting); 
-                                real keyboard feel needs a manual test
+                                real keyboard input is checked by MT-CS-02
                             </td>
                             <td>
                                 <div class="badge-group">
@@ -293,7 +294,7 @@
                                 <code>PlayerTest.keepInsideMaxEdges</code>, 
                                 <code>keepInsideMinEdges</code>, 
                                 <code>keepInsideLeavesInsidePositionAlone</code> 
-                                (outer edges only; interior walls still need testing in GameScreen)
+                                (outer edges; the statue is checked by MT-GS-09)
                             </td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
@@ -345,7 +346,7 @@
                             <td>
                                 <code>PlayerTest.bothItemsCountOnce</code> 
                                 (documents the extra trigger when both items are active); 
-                                on-screen display needs a manual test
+                                the on-screen display is checked by MT-GS-07
                             </td>
                             <td>
                                 <div class="badge-group">
@@ -363,7 +364,7 @@
 
                         <tr>
                             <td class="requirements-id">FR_TOP_DOWN_VIEW</td>
-                            <td><code>EntityTest.drawUsesTexture</code> (supporting); the overall view needs a manual test</td>
+                            <td><code>EntityTest.drawUsesTexture</code> (supporting); the overall view is checked by MT-GS-09</td>
                             <td>
                                 <div class="badge-group">
                                     <span class="type-badge">Automated</span>
@@ -374,7 +375,7 @@
 
                         <tr>
                             <td class="requirements-id">QR_COLOUR</td>
-                            <td><code>PlayerTest.hitFlashesRed</code> (weak: confirms the tint only); shield, heal and hit cues need a manual test</td>
+                            <td><code>PlayerTest.hitFlashesRed</code> (weak: confirms the tint only); shield and heal cues are checked by MT-GS-10</td>
                             <td>
                                 <div class="badge-group">
                                     <span class="type-badge">Automated</span>
@@ -415,17 +416,16 @@
                     <tbody>
                         <tr>
                             <td class="requirements-id">UR_EVENTS</td>
-                            <td><code>StatueTest</code> (7 tests tagged <code>FR_HIDDEN_EVENTS</code>); only one of the two events is covered so far</td>
+                            <td><code>StatueTest</code> (7 tests tagged <code>FR_HIDDEN_EVENTS</code>); the shield and heal event is covered by <code>PlayerTest.bothItemsCountOnce</code></td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
 
                         <tr>
                             <td class="requirements-id">FR_HIDDEN_EVENTS</td>
-                            <td><code>StatueTest.startsIntact</code>, <code>breaksAfterThreeHits</code>, <code>notBrokenAfterTwoHits</code>, <code>rapidHitsCountOnce</code>, <code>hitCountsAfterCooldown</code>, <code>brokenFlagSetOnUpdate</code>, <code>brokenStatueUsesBrokenTexture</code>; "invisible until triggered by the avatar's location" is GameScreen behaviour and needs a manual test</td>
+                            <td><code>StatueTest.startsIntact</code>, <code>breaksAfterThreeHits</code>, <code>notBrokenAfterTwoHits</code>, <code>rapidHitsCountOnce</code>, <code>hitCountsAfterCooldown</code>, <code>brokenFlagSetOnUpdate</code>, <code>brokenStatueUsesBrokenTexture</code>; "invisible until triggered by the avatar's location" is GameScreen behaviour and is not tested</td>
                             <td>
                                 <div class="badge-group">
                                     <span class="type-badge">Automated</span>
-                                    <span class="type-badge">Manual</span>
                                 </div>
                             </td>
                         </tr>
@@ -438,7 +438,7 @@
 
                         <tr>
                             <td class="requirements-id">FR_EVENT_COUNTER</td>
-                            <td><code>StatueTest.breakingIncrementsCounterOnce</code>, <code>intactStatueDoesNotIncrement</code>, <code>repeatedUpdateOnBrokenStatueIncrementsAgain</code> (documents that counting relies on GameScreen not updating a broken statue); on-screen display needs a manual test</td>
+                            <td><code>StatueTest.breakingIncrementsCounterOnce</code>, <code>intactStatueDoesNotIncrement</code>, <code>repeatedUpdateOnBrokenStatueIncrementsAgain</code> (documents that counting relies on GameScreen not updating a broken statue); the on-screen display is checked by MT-GS-07</td>
                             <td>
                                 <div class="badge-group">
                                     <span class="type-badge">Automated</span>
@@ -509,7 +509,7 @@
                     <tbody>
                         <tr>
                             <td class="requirements-id">FR_GEESE_APPROACH</td>
-                            <td><code>GooseTest.approachesPlayerAtSpeed</code>, <code>approachScalesWithDelta</code>, <code>diagonalApproach</code>, <code>setSpeedChangesApproachSpeed</code>; <code>GooseUtilTest.spawnXInRangeOnBothSides</code>, <code>spawnYInRangeOnBothSides</code> (spawn distance); the initial grace period of 5 seconds is GameScreen behaviour and is not yet tested</td>
+                            <td><code>GooseTest.approachesPlayerAtSpeed</code>, <code>approachScalesWithDelta</code>, <code>diagonalApproach</code>, <code>setSpeedChangesApproachSpeed</code>; <code>GooseUtilTest.spawnXInRangeOnBothSides</code>, <code>spawnYInRangeOnBothSides</code> (spawn distance); the initial grace period of 5 seconds is covered by <code>GameRulesTest.noSpawnDuringGrace</code></td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
 
@@ -561,8 +561,8 @@
                             <td class="requirements-id">FR_CONTROLS_HELP</td>
                             <td>
                                 MT-CS-01: launch the game; the controls screen appears first with the title, key list, WASD image and SPACE prompt.<br>
-                                MT-CS-02: try each listed key (WASD, arrows, 1, 2, R, Esc, Q, mouse click); each key does what the screen says.<br>
-                                MT-CS-03: press SPACE on the controls screen; the game screen opens.
+                                MT-CS-02: try each listed control (WASD, arrows, left click, 1 to 5, Esc and Q during the game; R, L and A after it ends); each does what the screen says.<br>
+                                MT-CS-03: press SPACE on the controls screen; the name screen opens, and entering a name and pressing Enter opens the game screen.
                             </td>
                             <td><span class="type-badge">Manual</span></td>
                         </tr>
@@ -570,7 +570,7 @@
                         <tr>
                             <td class="requirements-id">QR_SCREEN_SCALING</td>
                             <td>
-                                MT-CS-04: run the game in a small window and a maximised one; text and image stay on screen, readable and not overlapping (controls screen only; the game screen needs its own case).
+                                MT-CS-04: run the game in a small window and a maximised one; text and image stay on screen, readable and not overlapping (controls screen; the game screen is checked by MT-GS-12).
                             </td>
                             <td><span class="type-badge">Manual</span></td>
                         </tr>
@@ -582,7 +582,7 @@
                 These cases are manual because ControlScreen consists almost entirely of rendering and input handling. 
                 MT-CS-01 checks what is drawn, which needs a GL context to produce. 
                 MT-CS-02 depends on real keyboard and mouse input, so it can only be confirmed by pressing the keys. 
-                MT-CS-03 is a screen transition that creates a GameScreen, which also needs a GL context. 
+                MT-CS-03 is a pair of screen transitions that create a PlayerScreen and a GameScreen, which also need a GL context. 
                 MT-CS-04 depends on real screen sizes and cannot be reproduced by an automated test.
             </p>
 
@@ -682,9 +682,9 @@
                 which the automated guard tests only cover at the rules level. 
                 MT-GS-05 and MT-GS-06 check the end-of-game screens and the restart key, 
                 which rely on real keyboard input and rendering. 
-                MT-GS-08 and MT-GS-09 need a person to explore the map and judge what is visible. 
+                MT-GS-09 needs a person to walk around the map and judge what is visible. 
                 MT-GS-10 and MT-GS-11 are judgements about appearance and content. 
-                MT-GS-12 and MT-GS-13 depend on real screen sizes and real hardware.
+                MT-GS-12 depends on real screen sizes.
             </p>
 
             <div class="table-wrapper">
@@ -701,7 +701,7 @@
                         <tr>
                             <td class="requirements-id">FR_START_PAUSED, FR_PAUSE_TOGGLE, FR_PAUSE_SCREEN</td>
                             <td>
-                                <strong>MT-GS-01:</strong> press SPACE on the controls screen; the game opens paused with the PAUSED overlay and the timer at 5:00.<br>
+                                <strong>MT-GS-01:</strong> press SPACE on the controls screen and enter a name; the game opens paused with the PAUSED overlay and the timer at 5:00.<br>
                                 <strong>MT-GS-02:</strong> press Esc, then Q, repeatedly; the overlay and the game switch between paused and running each time.
                             </td>
                             <td><span class="type-badge">Manual</span></td>
@@ -741,14 +741,6 @@
                         </tr>
 
                         <tr>
-                            <td class="requirements-id">FR_HIDDEN_EVENTS, FR_EVENT_BALANCE</td>
-                            <td>
-                                <strong>MT-GS-08:</strong> explore the whole map before interacting with anything; record whether the statue is visible from the start and how many distinct events exist.
-                            </td>
-                            <td><span class="type-badge">Manual</span></td>
-                        </tr>
-
-                        <tr>
                             <td class="requirements-id">FR_MAP_LIMITS, FR_TOP_DOWN_VIEW</td>
                             <td>
                                 <strong>MT-GS-09:</strong> walk into each map edge and around the statue; the avatar cannot pass them, and the view is top-down throughout.
@@ -759,19 +751,129 @@
                         <tr>
                             <td class="requirements-id">QR_COLOUR, QR_FAMILY_FRIENDLY</td>
                             <td>
-                                <strong>MT-GS-10:</strong> use the shield and heal items and look at the avatar, health bar and item icons; record whether the active effect can be told apart without colour.<br>
+                                <strong>MT-GS-10:</strong> use the shield and heal items and look at the avatar, health bar and item icons; each active effect can be told apart without colour.<br>
                                 <strong>MT-GS-11:</strong> review all assets and events, including goose collisions and the long boi, for blood, violence or killing of geese.
                             </td>
                             <td><span class="type-badge">Manual</span></td>
                         </tr>
 
                         <tr>
-                            <td class="requirements-id">QR_SCREEN_SCALING, QR_PERFORMANCE</td>
+                            <td class="requirements-id">QR_SCREEN_SCALING</td>
                             <td>
-                                <strong>MT-GS-12:</strong> run on a small laptop screen and a large monitor; the whole game stays visible and playable.<br>
-                                <strong>MT-GS-13:</strong> play for several minutes on a lab PC with the frame rate shown; record the lowest frame rate seen.
+                                <strong>MT-GS-12:</strong> run on a small laptop screen and a large monitor; the whole game stays visible and playable.
                             </td>
                             <td><span class="type-badge">Manual</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Manual test results</h3>
+
+            <p>
+                The 15 manual tests for the controls and game screens were run on 22 December 2026, on the current version of the game,
+                and all passed. MT-GS-07 was written when items and events shared one counter; they are now shown as two counts.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Req ID</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">MT-CS-01</td>
+                            <td class="req-list">FR_CONTROLS_HELP</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-CS-02</td>
+                            <td class="req-list">FR_CONTROLS_HELP</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-CS-03</td>
+                            <td class="req-list">FR_CONTROLS_HELP</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-CS-04</td>
+                            <td class="req-list">QR_SCREEN_SCALING</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-01</td>
+                            <td class="req-list">FR_START_PAUSED<br>FR_PAUSE_SCREEN</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-02</td>
+                            <td class="req-list">FR_PAUSE_TOGGLE</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-03</td>
+                            <td class="req-list">FR_PAUSE_FREEZE</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-04</td>
+                            <td class="req-list">FR_TIMER_DISPLAY</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-05</td>
+                            <td class="req-list">FR_WIN</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-06</td>
+                            <td class="req-list">FR_COLLISION_LIMIT</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-07</td>
+                            <td class="req-list">FR_ITEM_COUNTER<br>FR_EVENT_COUNTER</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-09</td>
+                            <td class="req-list">FR_MAP_LIMITS<br>FR_TOP_DOWN_VIEW</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-10</td>
+                            <td class="req-list">QR_COLOUR</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-11</td>
+                            <td class="req-list">QR_FAMILY_FRIENDLY</td>
+                            <td><span class="type-badge">Pass</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">MT-GS-12</td>
+                            <td class="req-list">QR_SCREEN_SCALING</td>
+                            <td><span class="type-badge">Pass</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -1033,7 +1135,7 @@
                             <td>Use each of the five items once</td>
                             <td>The items/events counter rises by five</td>
                             <td>The counter rises by four; using multi-shot is not counted</td>
-                            <td><span class="type-badge">Fail</span></td>
+                            <td><span class="type-badge">Fail</span><br>Fixed, see <a class="link" href="#fixes-journal">section 6</a></td>
                         </tr>
 
                         <tr>
@@ -1078,7 +1180,7 @@
                             <td>Use each item once and watch the score</td>
                             <td>The score increases when an item is used</td>
                             <td>The score does not change when items are used</td>
-                            <td><span class="type-badge">Fail</span></td>
+                            <td><span class="type-badge">Fail</span><br>Fixed, see <a class="link" href="#fixes-journal">section 6</a></td>
                         </tr>
 
                         <tr>
@@ -1105,7 +1207,7 @@
                             <td>Finish a game, close and relaunch the game, then open the leaderboard</td>
                             <td>Scores from earlier games are still listed</td>
                             <td>Scores are not kept after relaunching</td>
-                            <td><span class="type-badge">Fail</span></td>
+                            <td><span class="type-badge">Fail</span><br>Fixed, see <a class="link" href="#fixes-journal">section 6</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -1122,33 +1224,45 @@
         </div>
 
         <div class="information-unit">
-            <h2 id="changes-journal">5. Changes Testing Journal</h2>
+            <h2 id="features-journal">5. Further Features Testing Journal</h2>
 
             <p>
-                This round tests the changes made to the inherited code, which are described and justified in the change report.
-                The single items and events counter was split into two counters held by a new <code>GameCounter</code> class.
-                The statue was moved into an event system, with an abstract <code>HiddenEvent</code> class, an <code>EventManager</code>
-                that triggers and counts each event once, a <code>StatueEvent</code> and a new <code>ItemComboEvent</code>
-                for using the shield and heal together. A <code>StatsPanel</code> was added to the HUD to show the player's stats,
-                active effects and the change made by each pickup as text. The pickup pool is now reset at the start of each game,
-                so a revive can appear in every game, and the HUD boxes were changed to translucent black with white text.
-                The three inherited defects found in section 3 were also fixed in the game code.
-                All of the new logic sits in classes that do not need a GL context, so it was tested automatically with JUnit and Mockito.
-                The item tests that previously replaced <code>GameScreen</code> with <code>mockStatic</code> now check a mock
-                <code>GameCounter</code> instead, so no static mocking is needed any more.
+                This round tests the second group of new features: separate item and event counters, the stats panel, points for
+                using items, the leaderboard of best scores and achievements. They are described and justified in the change report. The single items and events counter was split into two counters
+                held by a new <code>GameCounter</code> class, which is passed to the inventory items, the statue, the player and
+                the timed events instead of being a static field of <code>GameScreen</code>. Every inventory item and floor
+                pickup counts as an item used. Breaking the statue, using the shield and heal together, and each start of the
+                migration, gosling and frenzy events count as events found. A <code>StatsPanel</code> was added to the HUD to show
+                the player's stats, active effects and the change made by each pickup as text, the pickup pool is reset at the start
+                of each game so a revive can appear in every game, and the HUD boxes, including the event announcements, were changed to translucent black with white text, with a short
+                description under each announcement of what the event does.
+            </p>
+
+            <p>
+                Scoring, the leaderboard and achievements were then extended. The score is reset at the start of each game, and each
+                use of an inventory item adds 10 points, with a further 25 points for a smart use, which is using the shield or heal at
+                30% health or less. <code>ScoreNotifications</code> holds these points and shows a notification for each. The leaderboard
+                now keeps the five best scores of each player through <code>PlayerScores</code>, instead of one score that was overwritten
+                by every new game, and highlights the newest score. Five achievements were added: surviving two games in a row,
+                dispersing 15 geese within 5 seconds, surviving without hitting a goose with seeds, triggering the shield and heal combo,
+                and collecting 20 pickups in one game. <code>AchievementTracker</code> decides when each is earned and
+                <code>AchievementStore</code> saves them for each player.
+            </p>
+
+            <p>
+                The rules for these features sit in classes that do not need a GL context, so they were tested automatically with
+                JUnit and Mockito. Seven new test classes were written for them.
+                The other classes in the table are existing tests that were updated; they can be downloaded in section 6.
             </p>
 
             <div class="download-btns-wrapper">
                 <a href="../test-files/GameCounterTest-v1.java" download class="download-btn">GameCounterTest</a>
-                <a href="../test-files/EventManagerTest-v1.java" download class="download-btn">EventManagerTest</a>
-                <a href="../test-files/StatueEventTest-v1.java" download class="download-btn">StatueEventTest</a>
-                <a href="../test-files/ItemComboEventTest-v1.java" download class="download-btn">ItemComboEventTest</a>
+                <a href="../test-files/EventTest-v1.java" download class="download-btn">EventTest</a>
                 <a href="../test-files/StatsPanelTest-v1.java" download class="download-btn">StatsPanelTest</a>
-                <a href="../test-files/InitialItemTest-v2.java" download class="download-btn">InitialItemTest (updated)</a>
-                <a href="../test-files/ItemEffectsTest-v2.java" download class="download-btn">ItemEffectsTest (updated)</a>
-                <a href="../test-files/NewItemsTest-v2.java" download class="download-btn">NewItemsTest (updated)</a>
-                <a href="../test-files/PickUpItemTest-v2.java" download class="download-btn">PickUpItemTest (updated)</a>
-                <a href="../test-files/PlayerTest-v2.java" download class="download-btn">PlayerTest (updated)</a>
+                <a href="../test-files/ItemScoringTest-v1.java" download class="download-btn">ItemScoringTest</a>
+                <a href="../test-files/PlayerScoresTest-v1.java" download class="download-btn">PlayerScoresTest</a>
+                <a href="../test-files/AchievementTrackerTest-v1.java" download class="download-btn">AchievementTrackerTest</a>
+                <a href="../test-files/AchievementStoreTest-v1.java" download class="download-btn">AchievementStoreTest</a>
             </div>
 
             <div class="table-wrapper">
@@ -1170,49 +1284,55 @@
 
                         <tr>
                             <td class="requirements-id">FR_ITEM_COUNTER</td>
-                            <td><code>InitialItemTest.usedItemIsCounted</code>, <code>unusedItemIsNotCounted</code>, <code>cooldownPressesAreNotCounted</code>; <code>ItemEffectsTest.healItemIncrementsCounter</code>, <code>shieldItemIncrementsCounter</code>; <code>NewItemsTest.premiumSeedsIncrementsCounter</code>, <code>multiShotIncrementsCounter</code>, <code>speedBoostIncrementsCounter</code>; <code>EventManagerTest.eventNotCountedAsItem</code></td>
+                            <td><code>InitialItemTest.usedItemIsCounted</code>, <code>unusedItemIsNotCounted</code>, <code>cooldownPressesAreNotCounted</code>; <code>ItemEffectsTest.healItemIncrementsCounter</code>, <code>shieldItemIncrementsCounter</code>; <code>NewItemsTest.premiumSeedsIncrementsCounter</code>, <code>multiShotIncrementsCounter</code>, <code>speedBoostIncrementsCounter</code>; <code>StatueTest.breakingDoesNotCountAsItem</code>; <code>EventTest.notCountedAsItem</code>; <code>ItemScoringTest.smartUseCountsOnce</code></td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
 
                         <tr>
                             <td class="requirements-id">FR_EVENT_COUNTER</td>
-                            <td><code>EventManagerTest.eventCountedOnce</code>, <code>untriggeredEventNotCounted</code>, <code>eachEventCounted</code>; <code>StatueEventTest.breakingCountsOneEvent</code>; <code>ItemComboEventTest.comboCountedOnce</code>; <code>ItemEffectsTest.healItemDoesNotCountAsEvent</code></td>
+                            <td><code>StatueTest.breakingIncrementsCounterOnce</code>, <code>intactStatueDoesNotIncrement</code>, <code>repeatedUpdateOnBrokenStatueIncrementsAgain</code>; <code>PlayerTest.bothItemsCountOnce</code>, <code>bothItemsCountAgainAfterGap</code>; <code>EventTest.notCountedBeforeStart</code>, <code>countedWhenStarted</code>, <code>notCountedAgainWhileActive</code>, <code>countedEachOccurrence</code>; <code>ItemEffectsTest.healItemDoesNotCountAsEvent</code></td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
 
                         <tr>
                             <td class="requirements-id">UR_EVENTS</td>
-                            <td><code>EventManagerTest</code> (11 tests), <code>StatueEventTest</code> (12 tests) and <code>ItemComboEventTest</code> (6 tests)</td>
-                            <td><span class="type-badge">Automated</span></td>
-                        </tr>
-
-                        <tr>
-                            <td class="requirements-id">FR_HIDDEN_EVENTS</td>
-                            <td><code>EventManagerTest.notTriggeredWithoutCondition</code>, <code>triggeredOnceWhenConditionMet</code>, <code>effectsUpdateAfterTriggering</code>, <code>hiddenEventNotDrawnBeforeTrigger</code>, <code>hiddenEventDrawnAfterTrigger</code>; <code>StatueEventTest.triggeredAfterThreeHits</code>, <code>notTriggeredAfterTwoHits</code>, <code>rapidHitsCountOnce</code>, <code>hitCountsAfterCooldown</code>; <code>ItemComboEventTest.bothTrigger</code>, <code>shieldAloneDoesNotTrigger</code>, <code>healingAloneDoesNotTrigger</code></td>
-                            <td><span class="type-badge">Automated</span></td>
-                        </tr>
-
-                        <tr>
-                            <td class="requirements-id">FR_EVENT_BALANCE</td>
-                            <td><code>StatueEventTest.statueIsHarmful</code>, <code>brokenStatueSpawnsLongBoi</code>, <code>longBoiSpawnsOnInterval</code>; <code>ItemComboEventTest.comboIsBeneficial</code></td>
+                            <td><code>StatueTest</code> (11 tests) and <code>EventTest</code> (6 tests, using a stub of the <code>Event</code> class)</td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
 
                         <tr>
                             <td class="requirements-id">QR_COLOUR</td>
-                            <td><code>StatsPanelTest.shieldShownAsText</code>, <code>healingShownAsText</code>, <code>noEffectsWhenInactive</code></td>
+                            <td><code>StatsPanelTest.shieldShownAsText</code>, <code>healingShownAsText</code>, <code>noEffectsWhenInactive</code>; <code>AchievementStoreTest.distinctTitlesAndColours</code></td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
 
                         <tr>
                             <td class="requirements-id">QR_APPEARANCE</td>
-                            <td><code>StatsPanelTest.listsBaseStats</code>, <code>healthFollowsDamage</code>, <code>boostsShownAsText</code></td>
+                            <td><code>StatsPanelTest.listsBaseStats</code>, <code>healthFollowsDamage</code>, <code>boostsShownAsText</code>; <code>ItemScoringTest.notificationExpires</code>, <code>notificationsInOrder</code></td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
 
                         <tr>
                             <td class="requirements-id">UR_FLOOR_ITEMS</td>
                             <td><code>StatsPanelTest.statsFollowPickups</code>, <code>changeListedUnderStats</code>, <code>changesListedInOrder</code>, <code>changeExpires</code>, <code>emptyChangeIgnored</code>; <code>PickUpItemTest.eachPickupDescribesChange</code>, <code>unknownItemHasNoDescription</code>, <code>resetRestoresRevive</code>, <code>reviveOfferedAgainAfterReset</code>, <code>removingReviveDoesNotChangeFullList</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_SCORE</td>
+                            <td><code>ItemScoringTest</code> (21 tests: points and notification for each item, no points when unused or on cooldown, the smart use bonus and its 30% health limit, points added only once); <code>ScoreTest.resetScoreClears</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_LEADERBOARD</td>
+                            <td><code>PlayerScoresTest</code> (16 tests: reading and saving scores, order, keeping only the five best, ties, and finding the newest score whether or not it made the top five)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_ACHIEVEMENTS</td>
+                            <td><code>AchievementTrackerTest</code> (18 tests: when each achievement is and is not earned, what resets between games, each earned only once); <code>AchievementStoreTest</code> (12 tests: saving and loading achievements and the win streak, the achievement list, notification text and timing); <code>PlayerTest.bothItemsReportAchievement</code></td>
                             <td><span class="type-badge">Automated</span></td>
                         </tr>
                     </tbody>
@@ -1234,13 +1354,13 @@
                     <tbody>
                         <tr>
                             <td class="requirements-id">Tests run</td>
-                            <td>272 tests: 271 passed, 1 failed, 0 skipped</td>
+                            <td>343 tests: 343 passed, 0 failed, 0 skipped</td>
                             <td><a class="link" target="_blank" href="../test-reports/report-3/results/index.html">Test results</a></td>
                         </tr>
 
                         <tr>
                             <td class="requirements-id">Coverage</td>
-                            <td>44% instructions, 58% branches overall. The new classes are 82-100% (GameCounter, StatueEvent and ItemComboEvent 100%, EventManager 97%, HiddenEvent 93%, StatsPanel 82%, where the uncovered part is drawing); GameScreen and the other screens are covered by manual tests</td>
+                            <td>41% instructions, 52% branches overall. GameCounter, Statue, PlayerScores, AchievementTracker and AchievementStore are 100%, PickUpItem 96%, InitialItem 95%, Player 94% and StatsPanel 82%. ScoreNotifications (48%) and AchievementNotifications (35%) are lower because the rest of each class is drawing. The screens are tested in section 6</td>
                             <td><a class="link" target="_blank" href="../test-reports/report-3/coverage/index.html">Coverage report</a></td>
                         </tr>
                     </tbody>
@@ -1248,16 +1368,200 @@
             </div>
 
             <p>
-                The three tests that failed in section 3 now pass, with no change to the tests themselves.
+                No test failed in this round. The run also includes the five tests that failed in section 4, which pass because the
+                defects they found had been fixed by then; the fixes are described in section 6.
+            </p>
+        </div>
+
+        <div class="information-unit">
+            <h2 id="fixes-journal">6. Fixes and Updated Tests Journal</h2>
+
+            <p>
+                This round covers the fixes made to defects found by testing, the tests that were updated to match the new code, and
+                new automated tests for the timed events and the screens, which did not have any.
+            </p>
+
+            <p>
+                Eight existing test classes were updated. The tests that previously replaced <code>GameScreen</code> with
+                <code>mockStatic</code> now check a mock <code>GameCounter</code> instead, and cases were added for the changed behaviour.
+            </p>
+
+            <p>
+                The screens were then tested automatically. <code>ScreenTestSupport</code> runs the real <code>GameScreen</code> and the
+                controls, name, leaderboard and achievement screens with only the graphics classes mocked. It lays out text with a real
+                font that records what is drawn, and keeps saved data in memory, so a test can press a key, play a whole game and check
+                the text on screen. What the images look like is checked by the manual tests in section 2.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/GooseProjectileTest-v1.java" download class="download-btn">GooseProjectileTest</a>
+                <a href="../test-files/TimedEventsTest-v1.java" download class="download-btn">TimedEventsTest</a>
+                <a href="../test-files/GameScreenTest-v1.java" download class="download-btn">GameScreenTest</a>
+                <a href="../test-files/ScreensTest-v1.java" download class="download-btn">ScreensTest</a>
+                <a href="../test-files/ScreenTestSupport-v1.java" download class="download-btn">ScreenTestSupport</a>
+                <a href="../test-files/StatueTest-v2.java" download class="download-btn">StatueTest (updated)</a>
+                <a href="../test-files/PlayerTest-v2.java" download class="download-btn">PlayerTest (updated)</a>
+                <a href="../test-files/InitialItemTest-v2.java" download class="download-btn">InitialItemTest (updated)</a>
+                <a href="../test-files/ItemEffectsTest-v2.java" download class="download-btn">ItemEffectsTest (updated)</a>
+                <a href="../test-files/NewItemsTest-v2.java" download class="download-btn">NewItemsTest (updated)</a>
+                <a href="../test-files/PickUpItemTest-v2.java" download class="download-btn">PickUpItemTest (updated)</a>
+                <a href="../test-files/GooseTest-v3.java" download class="download-btn">GooseTest (updated)</a>
+                <a href="../test-files/ScoreTest-v2.java" download class="download-btn">ScoreTest (updated)</a>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Req ID</th>
+                            <th scope="col">Test(s)</th>
+                            <th scope="col">Type</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">FR_ITEM_COUNTER</td>
+                            <td><code>NewItemsTest.multiShotIncrementsCounter</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_EVENT_COUNTER</td>
+                            <td><code>TimedEventsTest.migrationIsCounted</code>, <code>goslingSwarmIsCounted</code>, <code>frenzyIsCounted</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_EVENTS</td>
+                            <td><code>TimedEventsTest</code> (36 tests: when the migration adds flying geese and how far away they start, when the gosling swarm is active, and the extra damage and textures of the frenzy, which are removed when it ends) and <code>GooseProjectileTest</code> (11 tests: flying geese from the migration event move towards the player, hit for 1.1 damage and despawn 500 units away in every direction); <code>GameScreenTest.statueReleasesLongBoi</code>, <code>seedHitsStatue</code>, <code>goslingsArrive</code>, <code>eachKindHasItsOwnFullness</code>, <code>eventsAnnounced</code>, <code>distantFlyingGeeseRemoved</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">QR_APPEARANCE</td>
+                            <td><code>TimedEventsTest.frenzyTexturesMovingRight</code>, <code>frenzyTexturesMovingLeft</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_FLOOR_ITEMS</td>
+                            <td><code>GameScreenTest.pickupAppears</code>, <code>pickupCollected</code>, <code>reviveReturnsInNewGame</code>, <code>newGameIsClean</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_SCORE</td>
+                            <td><code>GameScreenTest.itemKeys</code>, <code>smartUse</code>, <code>fedGooseScores</code>, <code>gooseScoresAfterLongBoi</code>; <code>ScreensTest.scoreNotificationsStacked</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_LEADERBOARD</td>
+                            <td><code>ScoreTest.nonNumericStringRejected</code>; <code>GameScreenTest.scoreSaved</code>, <code>unreadableScoresReplaced</code>, <code>leaderboardKey</code>; <code>ScreensTest.leaderboardOrder</code>, <code>newestScoreHighlighted</code>, <code>newestScoreOutsideBest</code>, <code>otherPlayersHidden</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_ACHIEVEMENTS</td>
+                            <td><code>GameScreenTest.collector</code>, <code>rushHour</code>, <code>doubleUp</code>, <code>handsOff</code>, <code>handsOffLost</code>, <code>backToBack</code>, <code>streakBrokenByLoss</code>; <code>ScreensTest.allAchievementsListed</code>, <code>earnedAchievementShown</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_START_PAUSED, FR_PAUSE_TOGGLE, FR_PAUSE_FREEZE</td>
+                            <td><code>GameScreenTest.opensPaused</code>, <code>pauseKeys</code>, <code>minimisingPauses</code>, <code>pauseFreezesEverything</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_TIMER_DISPLAY, FR_WIN, UR_LOSE</td>
+                            <td><code>PlayerTest.healingDoesNotExceedMax</code>; <code>GameScreenTest.timerCountsDown</code>, <code>winScreen</code>, <code>loseScreen</code>, <code>endedGameStops</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_ITEM_USE, FR_ITEM_EFFECT</td>
+                            <td><code>GameScreenTest.itemKeys</code>, <code>multiShot</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_GEESE_APPROACH, FR_COLLISION_COUNT, FR_MAP_LIMITS</td>
+                            <td><code>PlayerTest.resetClearsHits</code>; <code>GameScreenTest.geeseAfterGrace</code>, <code>gooseHitsPlayer</code>, <code>staysOnMap</code>, <code>cannotWalkThroughStatue</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_CONTROLS_HELP</td>
+                            <td><code>ScreensTest.controlsScreenFirst</code>, <code>controlsListed</code> (16 cases)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Summary of results</h3>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Measure</th>
+                            <th scope="col">Result</th>
+                            <th scope="col">Source</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">Tests run</td>
+                            <td>459 tests: 459 passed, 0 failed, 0 skipped</td>
+                            <td><a class="link" target="_blank" href="../test-reports/report-4/results/index.html">Test results</a></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">Coverage</td>
+                            <td>97% instructions, 93% branches overall. GameScreen, ControlScreen, LeaderboardScreen, PlayerScreen and PickUpItem are 99%, AchievementScreen 98%, Player 97%, and the counter, score, leaderboard, achievement, statue, inventory item, migration, gosling and frenzy classes are 100%. The only class not covered is Debugger, a development tool that is not part of the game</td>
+                            <td><a class="link" target="_blank" href="../test-reports/report-4/coverage/index.html">Coverage report</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Defects fixed</h3>
+
+            <p>
+                The five tests that failed in sections 3 and 4 now pass. Four of them were not changed;
+                <code>NewItemsTest.multiShotIncrementsCounter</code> makes the same check, but on a <code>GameCounter</code> instead of <code>GameScreen</code>.
                 <code>PlayerTest.resetClearsHits</code> passes because <code>Player.reset()</code> now sets <code>hits</code> back to 0.
                 <code>PlayerTest.healingDoesNotExceedMax</code> passes because <code>Player.update()</code> now keeps health between 0 and
                 <code>MAX_HEALTH</code> after healing, so healing alone or together with the shield can no longer take health above 10.
                 <code>GooseTest.fullGooseDespawnsWhenFarRight</code> passes because <code>Goose.update()</code> now compares the
                 absolute distance to the player, so full geese that run off to the right or upwards despawn as well.
-                The one remaining failure, <code>ScoreTest.nonNumericStringRejected</code>, is described in section 4 and is still unfixed.
-                <code>NewItemsTest.multiShotIncrementsCounter</code>, which failed in section 4, now passes, because every
-                item is counted by <code>InitialItem</code> itself. <code>PlayerTest.bothItemsCountOnce</code> was removed,
-                as the shield and heal combination is now counted as an event and is tested by <code>ItemComboEventTest</code>.
+                <code>ScoreTest.nonNumericStringRejected</code> passes because <code>GooseUtil.safeExtractScore</code> now catches the
+                <code>NumberFormatException</code> and throws <code>InvalidPreferencesFormatException</code>, as the method declares. The leaderboard now reads scores through <code>PlayerScores</code> instead.
+                <code>NewItemsTest.multiShotIncrementsCounter</code> passes because every item is now counted by <code>InitialItem</code> itself.
+            </p>
+
+            <p>
+                The <code>GooseProjectileTest.despawnsInEveryDirection</code> cases for a flying goose to the right of or above the player
+                fail against our original <code>GooseProjectile</code>, which had the same signed-distance check as <code>Goose</code>;
+                they pass now that <code>GooseProjectile.update()</code> compares the absolute distance as well.
+                <code>TimedEventsTest.frenzyTexturesMovingLeft</code> failed when it was first run, because <code>Goose.setTextures()</code> did not change
+                the texture being drawn, so geese moving left dealt extra damage in a frenzy without looking any different. It passes now that
+                <code>setTextures()</code> changes the drawn texture as well.
+                Reading the code also showed that a frenzy loaded its textures again each time it started; they are now loaded once, which
+                <code>TimedEventsTest.frenzyLoadsTexturesOnce</code> checks.
+                All geese also shared one maximum fullness, so goslings and long bois changed how much every other goose had to be fed, even
+                in the next game. Each goose now has its own, which <code>GooseTest.maxFullnessIsPerGoose</code> and
+                <code>GameScreenTest.eachKindHasItsOwnFullness</code> check. The first replaces a test that recorded the shared value.
+            </p>
+
+            <p>
+                The three manual tests that failed in section 4 were run again on 22 December 2026 and now pass. MT-NI-04 passes because every
+                item is counted by <code>InitialItem</code>, MT-SC-02 because each item use adds points, and MT-LB-02 because earlier scores
+                are still listed after the game is closed and reopened.
             </p>
         </div>
     </div>

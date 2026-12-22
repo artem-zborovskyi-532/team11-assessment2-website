@@ -37,6 +37,11 @@ public class Player extends Entity{
     public boolean HasRevied;
     //Objects
 <span class="fc" id="L39">    public final Vector2 velocity = new Vector2();</span>
+    private GameCounter counter;
+    private AchievementTracker achievements;
+
+    // States
+    private boolean usedBothItems;
 
     /**
      * Constructor
@@ -45,8 +50,8 @@ public class Player extends Entity{
      * @param texture the player texture
      */
     public Player(float x, float y, float w, float h, Texture texture, float HITBOX_SCALE) {
-<span class="fc" id="L48">        super(x, y, w, h, texture, HITBOX_SCALE);</span>
-<span class="fc" id="L49">    }</span>
+<span class="fc" id="L53">        super(x, y, w, h, texture, HITBOX_SCALE);</span>
+<span class="fc" id="L54">    }</span>
 
 
     /**
@@ -55,29 +60,35 @@ public class Player extends Entity{
      * @param y bottom left starting y pos
      */
     public void reset(float x, float y) {
-<span class="fc" id="L58">        hitbox.setPosition(x, y);</span>
-<span class="fc" id="L59">        health = MAX_HEALTH;</span>
-<span class="fc" id="L60">        hits = 0;</span>
-<span class="fc" id="L61">        hitTimer = 0;</span>
-<span class="fc" id="L62">        shield = 0;</span>
-<span class="fc" id="L63">        speedBoost = 1;</span>
-<span class="fc" id="L64">        damageBoostPotency = 1;</span>
-<span class="fc" id="L65">        multiShot = 0;</span>
-<span class="fc" id="L66">        damageBoost = 0;</span>
-<span class="fc" id="L67">        healingTimer = 0;</span>
-<span class="fc" id="L68">        regen = 0;</span>
-<span class="fc" id="L69">        Revieve = false;</span>
-<span class="fc" id="L70">        HasRevied = false;</span>
-<span class="fc" id="L71">    }</span>
+<span class="fc" id="L63">        hitbox.setPosition(x, y);</span>
+<span class="fc" id="L64">        health = MAX_HEALTH;</span>
+<span class="fc" id="L65">        hits = 0;</span>
+<span class="fc" id="L66">        usedBothItems = false;</span>
+<span class="fc" id="L67">        hitTimer = 0;</span>
+<span class="fc" id="L68">        shield = 0;</span>
+<span class="fc" id="L69">        speedBoost = 1;</span>
+<span class="fc" id="L70">        damageBoostPotency = 1;</span>
+<span class="fc" id="L71">        multiShot = 0;</span>
+<span class="fc" id="L72">        damageBoost = 0;</span>
+<span class="fc" id="L73">        healingTimer = 0;</span>
+<span class="fc" id="L74">        regen = 0;</span>
+<span class="fc" id="L75">        Revieve = false;</span>
+<span class="fc" id="L76">        HasRevied = false;</span>
+<span class="fc" id="L77">    }</span>
 
     // healing is now multiplied by DOUBLE_ITEWM_BENEFIT_SCALER
     public void bothItemsAtOnce(float delta) {
-<span class="fc" id="L75">        shield -= delta;</span>
-<span class="fc" id="L76">        healingTimer -= delta;</span>
-<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (health &lt; MAX_HEALTH) {</span>
-<span class="fc" id="L78">            health += healingPotency * delta * DOUBLE_ITEM_BENEFIT_SCALER;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (!usedBothItems) {</span>
+<span class="fc" id="L82">            usedBothItems = true;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (counter != null) counter.eventTriggered();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            if (achievements != null) achievements.comboTriggered();</span>
         }
-<span class="fc" id="L80">    }</span>
+<span class="fc" id="L86">        shield -= delta;</span>
+<span class="fc" id="L87">        healingTimer -= delta;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (health &lt; MAX_HEALTH) {</span>
+<span class="fc" id="L89">            health += healingPotency * delta * DOUBLE_ITEM_BENEFIT_SCALER;</span>
+        }
+<span class="fc" id="L91">    }</span>
 
 
     /**
@@ -86,212 +97,222 @@ public class Player extends Entity{
      */
     @Override
     public void update(float delta) {
-<span class="fc" id="L89">        Input(delta);</span>
+<span class="fc" id="L100">        Input(delta);</span>
         //Maybe make a function to handle decreasing cooldown?
-<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (hitTimer &gt; 0) hitTimer -= delta;</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (damageBoost &gt; 0) {</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (damageBoost - delta &lt;= 0) {</span>
-<span class="fc" id="L94">                damageBoostPotency /= 2;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (hitTimer &gt; 0) hitTimer -= delta;</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (damageBoost &gt; 0) {</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (damageBoost - delta &lt;= 0) {</span>
+<span class="fc" id="L105">                damageBoostPotency /= 2;</span>
             }
-<span class="fc" id="L96">            damageBoost -= delta;</span>
+<span class="fc" id="L107">            damageBoost -= delta;</span>
         }
-<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (speedBoosted &gt; 0) {</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (speedBoosted - delta &lt;= 0) {</span>
-<span class="fc" id="L100">                speedBoost /= 1.5f;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (speedBoosted &gt; 0) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (speedBoosted - delta &lt;= 0) {</span>
+<span class="fc" id="L111">                speedBoost /= 1.5f;</span>
             }
-<span class="fc" id="L102">            speedBoosted -= delta;</span>
+<span class="fc" id="L113">            speedBoosted -= delta;</span>
         }
-<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (multiShot &gt; 0) multiShot -= delta;</span>
-<span class="fc bfc" id="L105" title="All 4 branches covered.">        if (shield &gt; 0 &amp;&amp; healingTimer &gt; 0){</span>
-<span class="fc" id="L106">            bothItemsAtOnce(delta);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (multiShot &gt; 0) multiShot -= delta;</span>
+<span class="fc bfc" id="L116" title="All 4 branches covered.">        if (shield &gt; 0 &amp;&amp; healingTimer &gt; 0){</span>
+<span class="fc" id="L117">            bothItemsAtOnce(delta);</span>
         }
-<span class="fc bfc" id="L108" title="All 2 branches covered.">        else if (shield &gt; 0 ) {</span>
-<span class="fc" id="L109">            shield -= delta;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        else if (shield &gt; 0 ) {</span>
+<span class="fc" id="L120">            usedBothItems = false;</span>
+<span class="fc" id="L121">            shield -= delta;</span>
         }
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        else if (healingTimer &gt; 0) {</span>
-<span class="fc" id="L112">            healingTimer -= delta;</span>
-<span class="pc bpc" id="L113" title="1 of 2 branches missed.">            if (health &lt; MAX_HEALTH) {</span>
-<span class="fc" id="L114">                health += healingPotency * delta;</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        else if (healingTimer &gt; 0) {</span>
+<span class="fc" id="L124">            usedBothItems = false;</span>
+<span class="fc" id="L125">            healingTimer -= delta;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (health &lt; MAX_HEALTH) {</span>
+<span class="fc" id="L127">                health += healingPotency * delta;</span>
             }
         }
-<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (health &lt; MAX_HEALTH) {</span>
-<span class="fc bfc" id="L118" title="All 2 branches covered.">            if ((health + regen &lt; MAX_HEALTH)) {</span>
-<span class="fc" id="L119">                health += regen * delta;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (health &lt; MAX_HEALTH) {</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            if ((health + regen &lt; MAX_HEALTH)) {</span>
+<span class="fc" id="L132">                health += regen * delta;</span>
             } else {
-<span class="fc" id="L121">                health = MAX_HEALTH;</span>
-            }
-        }
-
-<span class="fc" id="L125">        health = MathUtils.clamp(health, 0f, MAX_HEALTH);</span>
-<span class="fc" id="L126">    }</span>
-
-    public void hit(float damage) {
-<span class="fc bfc" id="L129" title="All 4 branches covered.">        if (hitTimer &lt;= 0 &amp;&amp; shield &lt;= 0) {</span>
-<span class="fc" id="L130">            ++hits;</span>
-<span class="fc" id="L131">            health -= damage;</span>
-<span class="fc bfc" id="L132" title="All 4 branches covered.">            if (health &lt;= 0f &amp;&amp; Revieve) {</span>
-<span class="fc" id="L133">                Revieve = false;</span>
 <span class="fc" id="L134">                health = MAX_HEALTH;</span>
             }
-<span class="fc" id="L136">            hitTimer = HIT_COOLDOWN;</span>
-<span class="fc" id="L137">            shield = 0;</span>
         }
+
+<span class="fc" id="L138">        health = MathUtils.clamp(health, 0f, MAX_HEALTH);</span>
 <span class="fc" id="L139">    }</span>
+
+    public void hit(float damage) {
+<span class="fc bfc" id="L142" title="All 4 branches covered.">        if (hitTimer &lt;= 0 &amp;&amp; shield &lt;= 0) {</span>
+<span class="fc" id="L143">            ++hits;</span>
+<span class="fc" id="L144">            health -= damage;</span>
+<span class="fc bfc" id="L145" title="All 4 branches covered.">            if (health &lt;= 0f &amp;&amp; Revieve) {</span>
+<span class="fc" id="L146">                Revieve = false;</span>
+<span class="fc" id="L147">                health = MAX_HEALTH;</span>
+            }
+<span class="fc" id="L149">            hitTimer = HIT_COOLDOWN;</span>
+<span class="fc" id="L150">            shield = 0;</span>
+        }
+<span class="fc" id="L152">    }</span>
 
     // flashes red when hit (and duration of hit cool down)
     @Override
     public void draw(Batch batch) {
         // flashes red when hit
-<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (hitTimer &gt; 0) {</span>
-<span class="fc" id="L146">            int flashStep = (int) (hitTimer * 10);</span>
-<span class="pc bpc" id="L147" title="1 of 2 branches missed.">            if (flashStep % 2 == 0) {</span>
-<span class="fc" id="L148">                batch.setColor(1f, 0.6f, 0.6f, 1f);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (hitTimer &gt; 0) {</span>
+<span class="fc" id="L159">            int flashStep = (int) (hitTimer * 10);</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">            if (flashStep % 2 == 0) {</span>
+<span class="fc" id="L161">                batch.setColor(1f, 0.6f, 0.6f, 1f);</span>
             }
         }
 
-<span class="pc bpc" id="L152" title="3 of 4 branches missed.">        if (shield &gt; 0 &amp;&amp; healingTimer &gt; 0){</span>
-<span class="nc" id="L153">            batch.setColor(GooseUtil.rainbowColors());</span>
+<span class="pc bpc" id="L165" title="3 of 4 branches missed.">        if (shield &gt; 0 &amp;&amp; healingTimer &gt; 0){</span>
+<span class="nc" id="L166">            batch.setColor(GooseUtil.rainbowColors());</span>
         }
-<span class="pc bpc" id="L155" title="1 of 2 branches missed.">        else if (shield &gt; 0) {</span>
-<span class="nc" id="L156">            int flashStep = (int) (shield * 7);</span>
-<span class="nc bnc" id="L157" title="All 2 branches missed.">            if (flashStep % 2 == 0) {</span>
-<span class="nc" id="L158">                batch.setColor(0.7f, 0.7f, 1f, 1f);</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">        else if (shield &gt; 0) {</span>
+<span class="nc" id="L169">            int flashStep = (int) (shield * 7);</span>
+<span class="nc bnc" id="L170" title="All 2 branches missed.">            if (flashStep % 2 == 0) {</span>
+<span class="nc" id="L171">                batch.setColor(0.7f, 0.7f, 1f, 1f);</span>
             }
 
-<span class="nc" id="L161">        }</span>
-<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        else if (healingTimer &gt; 0) {</span>
-<span class="nc" id="L163">            int flashStep = (int) (healingTimer * 7);</span>
-<span class="nc bnc" id="L164" title="All 2 branches missed.">            if (flashStep % 2 == 0) {</span>
-<span class="nc" id="L165">                batch.setColor(0.7f, 1f, 0.7f, 1f);</span>
+<span class="nc" id="L174">        }</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        else if (healingTimer &gt; 0) {</span>
+<span class="nc" id="L176">            int flashStep = (int) (healingTimer * 7);</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">            if (flashStep % 2 == 0) {</span>
+<span class="nc" id="L178">                batch.setColor(0.7f, 1f, 0.7f, 1f);</span>
             }
         }
 
-<span class="fc" id="L169">        super.draw(batch);</span>
-<span class="fc" id="L170">        batch.setColor(Color.WHITE);</span>
-<span class="fc" id="L171">    }</span>
+<span class="fc" id="L182">        super.draw(batch);</span>
+<span class="fc" id="L183">        batch.setColor(Color.WHITE);</span>
+<span class="fc" id="L184">    }</span>
 
     /**
      * checks for input and adjusts position on screen accordingly
      * @param delta time since last render
      */
     public void Input(float delta) {
-<span class="fc" id="L178">        velocity.set(0, 0); // resets velocity so doesn't keep going after stopped pressing</span>
+<span class="fc" id="L191">        velocity.set(0, 0); // resets velocity so doesn't keep going after stopped pressing</span>
 
-<span class="fc bfc" id="L180" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP))    velocity.y += 1f;</span>
-<span class="fc bfc" id="L181" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT))  velocity.x -= 1f;</span>
-<span class="fc bfc" id="L182" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN))  velocity.y -= 1f;</span>
-<span class="fc bfc" id="L183" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) velocity.x += 1f;</span>
+<span class="fc bfc" id="L193" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP))    velocity.y += 1f;</span>
+<span class="fc bfc" id="L194" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT))  velocity.x -= 1f;</span>
+<span class="fc bfc" id="L195" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN))  velocity.y -= 1f;</span>
+<span class="fc bfc" id="L196" title="All 4 branches covered.">        if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) velocity.x += 1f;</span>
 
-<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (!velocity.isZero()) velocity.nor();</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        if (!velocity.isZero()) velocity.nor();</span>
 
-<span class="fc" id="L187">        hitbox.x += velocity.x * delta * SPEED * speedBoost;</span>
-<span class="fc" id="L188">        hitbox.y += velocity.y * delta * SPEED * speedBoost;</span>
+<span class="fc" id="L200">        hitbox.x += velocity.x * delta * SPEED * speedBoost;</span>
+<span class="fc" id="L201">        hitbox.y += velocity.y * delta * SPEED * speedBoost;</span>
 
-<span class="fc" id="L190">    }</span>
+<span class="fc" id="L203">    }</span>
 
     /**
      * Stops player leaving the map - edges act as walls.
      */
     public void keepInside(float mapWidth, float mapHeight) {
-<span class="fc" id="L196">        hitbox.x = MathUtils.clamp(hitbox.x, getWidth()/2f, mapWidth - getWidth()/2f);</span>
-<span class="fc" id="L197">        hitbox.y = MathUtils.clamp(hitbox.y, getHeight()/2f, mapHeight - getHeight()/2f);</span>
-<span class="fc" id="L198">    }</span>
+<span class="fc" id="L209">        hitbox.x = MathUtils.clamp(hitbox.x, getWidth()/2f, mapWidth - getWidth()/2f);</span>
+<span class="fc" id="L210">        hitbox.y = MathUtils.clamp(hitbox.y, getHeight()/2f, mapHeight - getHeight()/2f);</span>
+<span class="fc" id="L211">    }</span>
     // Increases damage by damageIncrease
     public void increaseDamagePerm(float damageIncrease) {
-<span class="fc bfc" id="L201" title="All 2 branches covered.">        if (isDamageBoosted()) {</span>
-<span class="fc" id="L202">            damageBoostPotency += damageIncrease*2;</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (isDamageBoosted()) {</span>
+<span class="fc" id="L215">            damageBoostPotency += damageIncrease*2;</span>
         } else {
-<span class="fc" id="L204">            damageBoostPotency += damageIncrease;</span>
+<span class="fc" id="L217">            damageBoostPotency += damageIncrease;</span>
         }
-<span class="fc" id="L206">    }</span>
+<span class="fc" id="L219">    }</span>
 
     //Multiplies damage by damage increase
     public void increaseDamage(float time, float damageIncrease) {
-<span class="fc" id="L210">        damageBoost = time;</span>
-<span class="fc" id="L211">        damageBoostPotency *= damageIncrease;</span>
-<span class="fc" id="L212">    }</span>
+<span class="fc" id="L223">        damageBoost = time;</span>
+<span class="fc" id="L224">        damageBoostPotency *= damageIncrease;</span>
+<span class="fc" id="L225">    }</span>
 
     public void addRegen(float BonusRegen) {
-<span class="fc" id="L215">        regen += BonusRegen;</span>
-<span class="fc" id="L216">    }</span>
+<span class="fc" id="L228">        regen += BonusRegen;</span>
+<span class="fc" id="L229">    }</span>
 
     public void addRevive() {
-<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (!HasRevied) {</span>
-<span class="fc" id="L220">            Revieve = true;</span>
-<span class="fc" id="L221">            HasRevied = true;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        if (!HasRevied) {</span>
+<span class="fc" id="L233">            Revieve = true;</span>
+<span class="fc" id="L234">            HasRevied = true;</span>
         }
-<span class="fc" id="L223">    }</span>
+<span class="fc" id="L236">    }</span>
 
     public void addHealth(float heal) {
 
-<span class="fc bfc" id="L227" title="All 2 branches covered.">        if (health + heal &gt;= MAX_HEALTH) {</span>
-<span class="fc" id="L228">            health = MAX_HEALTH;</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (health + heal &gt;= MAX_HEALTH) {</span>
+<span class="fc" id="L241">            health = MAX_HEALTH;</span>
         } else {
-<span class="fc" id="L230">            health += heal;</span>
-        }
-<span class="fc" id="L232">    }</span>
-
-    public void addSpeedBoost(float time, float boost) {
-<span class="fc" id="L235">        speedBoost *= boost;</span>
-<span class="fc" id="L236">        speedBoosted = time;</span>
-<span class="fc" id="L237">    }</span>
-
-    public void addSpeedBoostPerm(float boost) {
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (isSpeedBoosted()) {</span>
-<span class="fc" id="L241">            speedBoost += boost*1.5f;</span>
-        } else {
-<span class="fc" id="L243">            speedBoost += boost;</span>
+<span class="fc" id="L243">            health += heal;</span>
         }
 <span class="fc" id="L245">    }</span>
+
+    public void addSpeedBoost(float time, float boost) {
+<span class="fc" id="L248">        speedBoost *= boost;</span>
+<span class="fc" id="L249">        speedBoosted = time;</span>
+<span class="fc" id="L250">    }</span>
+
+    public void addSpeedBoostPerm(float boost) {
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        if (isSpeedBoosted()) {</span>
+<span class="fc" id="L254">            speedBoost += boost*1.5f;</span>
+        } else {
+<span class="fc" id="L256">            speedBoost += boost;</span>
+        }
+<span class="fc" id="L258">    }</span>
     // getters
-<span class="fc" id="L247">    public float getHealth() { return health; }</span>
+<span class="fc" id="L260">    public float getHealth() { return health; }</span>
 
-<span class="fc" id="L249">    public int getHits() { return hits; }</span>
+<span class="fc" id="L262">    public int getHits() { return hits; }</span>
 
-<span class="fc" id="L251">    public float getDamageBoost() { return damageBoostPotency; }</span>
+<span class="fc" id="L264">    public float getDamageBoost() { return damageBoostPotency; }</span>
 
-<span class="fc" id="L253">    public float getSpeedBoost() { return speedBoost; }</span>
+<span class="fc" id="L266">    public float getSpeedBoost() { return speedBoost; }</span>
 
-<span class="fc bfc" id="L255" title="All 2 branches covered.">    public boolean isShielded() { return shield &gt; 0;}</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">    public boolean isShielded() { return shield &gt; 0;}</span>
 
-<span class="fc bfc" id="L257" title="All 2 branches covered.">    public boolean isHealing() { return healingTimer &gt; 0;}</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">    public boolean isHealing() { return healingTimer &gt; 0;}</span>
 
-<span class="fc bfc" id="L259" title="All 2 branches covered.">    public boolean isDamageBoosted() { return damageBoost &gt; 0;}</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">    public boolean isDamageBoosted() { return damageBoost &gt; 0;}</span>
 
-<span class="fc bfc" id="L261" title="All 2 branches covered.">    public boolean isMultiShot() {return multiShot &gt; 0;}</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">    public boolean isMultiShot() {return multiShot &gt; 0;}</span>
 
-<span class="fc bfc" id="L263" title="All 2 branches covered.">    public boolean isSpeedBoosted() {return speedBoosted &gt; 0;}</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">    public boolean isSpeedBoosted() {return speedBoosted &gt; 0;}</span>
 
-<span class="fc" id="L265">    public float getRegen() { return regen; }</span>
+<span class="fc" id="L278">    public float getRegen() { return regen; }</span>
 
-<span class="fc" id="L267">    public boolean hasRevive() { return Revieve; }</span>
+<span class="fc" id="L280">    public boolean hasRevive() { return Revieve; }</span>
 
-<span class="fc" id="L269">    public float getShieldTimeLeft() { return Math.max(shield, 0); }</span>
+<span class="fc" id="L282">    public float getShieldTimeLeft() { return Math.max(shield, 0); }</span>
 
-<span class="fc" id="L271">    public float getHealingTimeLeft() { return Math.max(healingTimer, 0); }</span>
+<span class="fc" id="L284">    public float getHealingTimeLeft() { return Math.max(healingTimer, 0); }</span>
 
-<span class="fc" id="L273">    public float getDamageBoostTimeLeft() { return Math.max(damageBoost, 0); }</span>
+<span class="fc" id="L286">    public float getDamageBoostTimeLeft() { return Math.max(damageBoost, 0); }</span>
 
-<span class="fc" id="L275">    public float getMultiShotTimeLeft() { return Math.max(multiShot, 0); }</span>
+<span class="fc" id="L288">    public float getMultiShotTimeLeft() { return Math.max(multiShot, 0); }</span>
 
-<span class="fc" id="L277">    public float getSpeedBoostTimeLeft() { return Math.max(speedBoosted, 0); }</span>
+<span class="fc" id="L290">    public float getSpeedBoostTimeLeft() { return Math.max(speedBoosted, 0); }</span>
 
 
     // setters
+    public void setCounter(GameCounter counter) {
+<span class="fc" id="L295">        this.counter = counter;</span>
+<span class="fc" id="L296">    }</span>
+
+    public void setAchievements(AchievementTracker achievements) {
+<span class="fc" id="L299">        this.achievements = achievements;</span>
+<span class="fc" id="L300">    }</span>
+
     public void setShield(float time) {
-<span class="fc" id="L282">        shield = time;</span>
-<span class="fc" id="L283">    }</span>
+<span class="fc" id="L303">        shield = time;</span>
+<span class="fc" id="L304">    }</span>
 
     public void setHealingTimer(float time) {
-<span class="fc" id="L286">        healingTimer = time;</span>
-<span class="fc" id="L287">    }</span>
+<span class="fc" id="L307">        healingTimer = time;</span>
+<span class="fc" id="L308">    }</span>
 
     public void  setMultiShot(float time) {
-<span class="fc" id="L290">        multiShot = time;</span>
-<span class="fc" id="L291">    }</span>
+<span class="fc" id="L311">        multiShot = time;</span>
+<span class="fc" id="L312">    }</span>
 
     public void setHealingPotency(float potency) {
-<span class="fc" id="L294">        healingPotency = potency;</span>
-<span class="fc" id="L295">    }</span>
+<span class="fc" id="L315">        healingPotency = potency;</span>
+<span class="fc" id="L316">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

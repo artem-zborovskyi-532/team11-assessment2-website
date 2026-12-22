@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ScoreNotifications.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">ScoreNotifications.java</span></div><h1>ScoreNotifications.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.Array;
+
+/**
+ * Collects the points earned by using items and shows a short notification for each one,
+ * for example &quot;Multi-shot used: +10&quot;, stacked in the top right corner of the HUD.
+ * Points are held until GameScreen takes them and adds them to the score.
+ */
+public class ScoreNotifications {
+
+    public static final float DISPLAY_TIME = 3f;
+    private static final float PADDING = 15f;
+    private static final float SPACING = 10f;
+
+    private final BitmapFont font;
+<span class="fc" id="L22">    private final GlyphLayout layout = new GlyphLayout();</span>
+<span class="fc" id="L23">    private final Array&lt;String&gt; messages = new Array&lt;&gt;();</span>
+<span class="fc" id="L24">    private final Array&lt;Float&gt; ages = new Array&lt;&gt;();</span>
+    private int pendingPoints;
+
+<span class="fc" id="L27">    public ScoreNotifications(BitmapFont font) {</span>
+<span class="fc" id="L28">        this.font = font;</span>
+<span class="fc" id="L29">    }</span>
+
+    public void award(String reason, int points) {
+<span class="fc" id="L32">        pendingPoints += points;</span>
+<span class="fc" id="L33">        messages.add(reason + &quot;: +&quot; + points);</span>
+<span class="fc" id="L34">        ages.add(0f);</span>
+<span class="fc" id="L35">    }</span>
+
+    public int takePoints() {
+<span class="fc" id="L38">        int points = pendingPoints;</span>
+<span class="fc" id="L39">        pendingPoints = 0;</span>
+<span class="fc" id="L40">        return points;</span>
+    }
+
+    public void update(float delta) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (int i = ages.size - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L45">            float age = ages.get(i) + delta;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (age &gt;= DISPLAY_TIME) {</span>
+<span class="fc" id="L47">                ages.removeIndex(i);</span>
+<span class="fc" id="L48">                messages.removeIndex(i);</span>
+            } else {
+<span class="fc" id="L50">                ages.set(i, age);</span>
+            }
+        }
+<span class="fc" id="L53">    }</span>
+
+    public Array&lt;String&gt; getMessages() {
+<span class="fc" id="L56">        return messages;</span>
+    }
+
+    public void clear() {
+<span class="fc" id="L60">        messages.clear();</span>
+<span class="fc" id="L61">        ages.clear();</span>
+<span class="fc" id="L62">        pendingPoints = 0;</span>
+<span class="fc" id="L63">    }</span>
+
+    public void drawBoxes(ShapeRenderer shapeRenderer, Color colour, float right, float top) {
+<span class="nc" id="L66">        shapeRenderer.setColor(colour);</span>
+<span class="nc" id="L67">        float y = top;</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        for (String message : messages) {</span>
+<span class="nc" id="L69">            layout.setText(font, message);</span>
+<span class="nc" id="L70">            shapeRenderer.rect(right - layout.width - PADDING, y - layout.height - PADDING,</span>
+                    layout.width + PADDING, layout.height + PADDING);
+<span class="nc" id="L72">            y -= layout.height + PADDING + SPACING;</span>
+<span class="nc" id="L73">        }</span>
+<span class="nc" id="L74">    }</span>
+
+    public void drawText(Batch batch, float right, float top) {
+<span class="nc" id="L77">        float y = top;</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        for (String message : messages) {</span>
+<span class="nc" id="L79">            layout.setText(font, message);</span>
+<span class="nc" id="L80">            font.draw(batch, layout, right - layout.width - PADDING/2f, y - PADDING/2f);</span>
+<span class="nc" id="L81">            y -= layout.height + PADDING + SPACING;</span>
+<span class="nc" id="L82">        }</span>
+<span class="nc" id="L83">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

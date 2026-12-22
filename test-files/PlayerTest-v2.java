@@ -297,6 +297,59 @@ class PlayerTest {
         assertEquals(6.2f, p.getHealth(), 1e-4f);
     }
 
+    @Test
+    @Tag("FR_EVENT_COUNTER")
+    @DisplayName("FR_EVENT_COUNTER: combining shield + healing counts one event, only once while both stay active")
+    void bothItemsCountOnce() {
+        GameCounter counter = mock(GameCounter.class);
+        p.setCounter(counter);
+        p.setHealingPotency(0.6f);
+        p.setShield(3f);
+        p.setHealingTimer(3f);
+        p.update(1f);
+        p.update(1f);
+        verify(counter, times(1)).eventTriggered();
+        verify(counter, never()).itemUsed();
+    }
+
+    @Test
+    @Tag("FR_EVENT_COUNTER")
+    @DisplayName("FR_EVENT_COUNTER: combining shield + healing again after one ends counts another event")
+    void bothItemsCountAgainAfterGap() {
+        GameCounter counter = mock(GameCounter.class);
+        p.setCounter(counter);
+        p.setHealingPotency(0.6f);
+        p.setShield(1f);
+        p.setHealingTimer(1f);
+        p.update(0.5f);
+        p.setShield(0f);
+        p.update(0.1f);
+        p.setShield(1f);
+        p.update(0.1f);
+        verify(counter, times(2)).eventTriggered();
+    }
+
+    @Test
+    @Tag("UR_ACHIEVEMENTS")
+    @DisplayName("UR_ACHIEVEMENTS: combining shield + healing reports the combo for the Double Up achievement")
+    void bothItemsReportAchievement() {
+        AchievementTracker achievements = mock(AchievementTracker.class);
+        p.setAchievements(achievements);
+        p.setShield(3f);
+        p.setHealingTimer(3f);
+        p.update(1f);
+        p.update(1f);
+        verify(achievements, times(1)).comboTriggered();
+    }
+
+    @Test
+    @DisplayName("Combining shield + healing without a counter set does not fail")
+    void bothItemsWithoutCounter() {
+        p.setShield(3f);
+        p.setHealingTimer(3f);
+        assertDoesNotThrow(() -> p.update(1f));
+    }
+
     // ---------- QR_COLOUR (partial) ----------
 
     @Test

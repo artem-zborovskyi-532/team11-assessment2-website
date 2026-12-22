@@ -20,8 +20,8 @@ public class Goose extends Entity{
 <span class="fc" id="L20">    private final float DESPAWN_DIST = 200f;</span>
 
     // Values
-    private final Texture flipped;
-    private final Texture normal;
+    private Texture flipped;
+    private Texture normal;
     private float fullness;
     public boolean Full;
     private float hitTimer;
@@ -30,10 +30,11 @@ public class Goose extends Entity{
 <span class="fc" id="L30">    private  float speed = 110f;</span>
 <span class="fc" id="L31">    public static float maxFullness = 7.0f;</span>
     private final int pointsOnFeed;
+    private String label;
 
     // Objects
     private final Player player;
-<span class="fc" id="L36">    public final Vector2 velocity = new Vector2(0,0);</span>
+<span class="fc" id="L37">    public final Vector2 velocity = new Vector2(0,0);</span>
 
     /**
      * Creates a goose enemy. Player is needed as a param as the position and pathfinding relies on it because it's centered around the player.
@@ -52,16 +53,17 @@ public class Goose extends Entity{
                  float HITBOX_SCALE,
                  int points)
     {
-<span class="fc" id="L55">        super(x, y, w, h, texture, HITBOX_SCALE);</span>
-<span class="fc" id="L56">        this.player = player;</span>
-<span class="fc" id="L57">        this.flipped = flipped;</span>
-<span class="fc" id="L58">        normal = texture;</span>
-<span class="fc" id="L59">        fullness = 0;</span>
-<span class="fc" id="L60">        Full = false;</span>
-<span class="fc" id="L61">        hitTimer = 0;</span>
-<span class="fc" id="L62">        shouldDespawn = false;</span>
-<span class="fc" id="L63">        pointsOnFeed = points;</span>
-<span class="fc" id="L64">    }</span>
+<span class="fc" id="L56">        super(x, y, w, h, texture, HITBOX_SCALE);</span>
+<span class="fc" id="L57">        this.player = player;</span>
+<span class="fc" id="L58">        this.flipped = flipped;</span>
+<span class="fc" id="L59">        normal = texture;</span>
+<span class="fc" id="L60">        fullness = 0;</span>
+<span class="fc" id="L61">        Full = false;</span>
+<span class="fc" id="L62">        hitTimer = 0;</span>
+<span class="fc" id="L63">        shouldDespawn = false;</span>
+<span class="fc" id="L64">        pointsOnFeed = points;</span>
+<span class="fc" id="L65">        label = &quot;goose&quot;;</span>
+<span class="fc" id="L66">    }</span>
 
     /**
      * Updates position, health etc... of a goose object
@@ -72,128 +74,145 @@ public class Goose extends Entity{
         float Xdiff;
         float Ydiff;
 
-<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (hitTimer &gt; 0) hitTimer -= delta;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (hitTimer &gt; 0) hitTimer -= delta;</span>
         // when full the gooses target changes to run off-screen
-<span class="fc" id="L77">        Xdiff = player.getCenterX() - getCenterX();</span>
-<span class="fc" id="L78">        Ydiff = player.getCenterY() - getCenterY();</span>
+<span class="fc" id="L79">        Xdiff = player.getCenterX() - getCenterX();</span>
+<span class="fc" id="L80">        Ydiff = player.getCenterY() - getCenterY();</span>
 
-<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (Full) velocity.set(Xdiff, Ydiff).nor().scl(-1);</span>
-<span class="fc" id="L81">        else{ velocity.set(Xdiff, Ydiff).nor(); }</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (Full) velocity.set(Xdiff, Ydiff).nor().scl(-1);</span>
+<span class="fc" id="L83">        else{ velocity.set(Xdiff, Ydiff).nor(); }</span>
 
-<span class="pc bpc" id="L83" title="1 of 6 branches missed.">        if ((Math.abs(Xdiff) &gt;= DESPAWN_DIST || Math.abs(Ydiff) &gt;= DESPAWN_DIST) &amp;&amp; Full) {</span>
-<span class="fc" id="L84">            despawn();</span>
+<span class="pc bpc" id="L85" title="1 of 6 branches missed.">        if ((Math.abs(Xdiff) &gt;= DESPAWN_DIST || Math.abs(Ydiff) &gt;= DESPAWN_DIST) &amp;&amp; Full) {</span>
+<span class="fc" id="L86">            despawn();</span>
         }
 
 
         // collision detection for other geese
-<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int i = 0; i &lt; GameScreen.geese.size; ++i) {</span>
-<span class="fc" id="L90">            Goose other = GameScreen.geese.get(i);</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (this == other) continue;</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (int i = 0; i &lt; GameScreen.geese.size; ++i) {</span>
+<span class="fc" id="L92">            Goose other = GameScreen.geese.get(i);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (this == other) continue;</span>
 
-<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (this.hitbox.overlaps(other.hitbox)) {</span>
-<span class="fc" id="L94">                GooseUtil.separate(other, this);</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            if (this.hitbox.overlaps(other.hitbox)) {</span>
+<span class="fc" id="L96">                GooseUtil.separate(other, this);</span>
             }
         }
         // collision detection for player
-<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (this.overlaps(player)) {</span>
-<span class="fc" id="L99">            player.hit(damage);</span>
-<span class="fc" id="L100">            GooseUtil.separate(this, player);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (this.overlaps(player)) {</span>
+<span class="fc" id="L101">            player.hit(damage);</span>
+<span class="fc" id="L102">            GooseUtil.separate(this, player);</span>
         }
 
         // flips texture based on velocity
-<span class="fc bfc" id="L104" title="All 4 branches covered.">        if (velocity.x &gt; 0 &amp;&amp; !(texture == flipped)) setTexture(flipped);</span>
-<span class="pc bpc" id="L105" title="1 of 4 branches missed.">        else if (velocity.x &lt; 0 &amp;&amp; (texture == flipped)) setTexture(normal);</span>
+<span class="fc bfc" id="L106" title="All 4 branches covered.">        if (velocity.x &gt; 0 &amp;&amp; !(texture == flipped)) setTexture(flipped);</span>
+<span class="pc bpc" id="L107" title="1 of 4 branches missed.">        else if (velocity.x &lt; 0 &amp;&amp; (texture == flipped)) setTexture(normal);</span>
 
 
         // if full run faster as to get off-screen before despawning
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (!Full) {</span>
-<span class="fc" id="L110">            hitbox.x += velocity.x * delta * speed;</span>
-<span class="fc" id="L111">            hitbox.y += velocity.y * delta * speed;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (!Full) {</span>
+<span class="fc" id="L112">            hitbox.x += velocity.x * delta * speed;</span>
+<span class="fc" id="L113">            hitbox.y += velocity.y * delta * speed;</span>
         }
         else {
-<span class="fc" id="L114">            hitbox.x += velocity.x * delta * RUNAWAY_SPEED;</span>
-<span class="fc" id="L115">            hitbox.y += velocity.y * delta * RUNAWAY_SPEED;</span>
+<span class="fc" id="L116">            hitbox.x += velocity.x * delta * RUNAWAY_SPEED;</span>
+<span class="fc" id="L117">            hitbox.y += velocity.y * delta * RUNAWAY_SPEED;</span>
         }
-<span class="fc" id="L117">    }</span>
+<span class="fc" id="L119">    }</span>
 
     @Override
     public void draw(Batch batch) {
-<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (hitTimer &gt; 0) {</span>
-<span class="fc" id="L122">            batch.setColor(1f, 0.6f, 0.6f, 1f);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (hitTimer &gt; 0) {</span>
+<span class="fc" id="L124">            batch.setColor(1f, 0.6f, 0.6f, 1f);</span>
         }
-<span class="fc" id="L124">        super.draw(batch);</span>
-<span class="fc" id="L125">        batch.setColor(Color.WHITE);</span>
-<span class="fc" id="L126">    }</span>
+<span class="fc" id="L126">        super.draw(batch);</span>
+<span class="fc" id="L127">        batch.setColor(Color.WHITE);</span>
+<span class="fc" id="L128">    }</span>
 
 
-    //  - seperat from draw as needs shape renderer
+    //  - seperate from draw as needs shape renderer
     // draws the fullness bar of goose
     public void drawGooseFullnessBar(ShapeRenderer shapeRenderer) {
-<span class="fc" id="L132">        float x = this.getX();</span>
-<span class="fc" id="L133">        float y = this.getY() - 5f;</span>
+<span class="fc" id="L134">        float x = this.getX();</span>
+<span class="fc" id="L135">        float y = this.getY() - 5f;</span>
 
-<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (fullness &gt; maxFullness) fullness = maxFullness;</span>
-<span class="fc" id="L136">        float fullnessRatio = fullness/ maxFullness;</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (fullness &gt; maxFullness) fullness = maxFullness;</span>
+<span class="fc" id="L138">        float fullnessRatio = fullness/ maxFullness;</span>
 
-<span class="fc" id="L138">        float innerRectX = x + HEALTH_BAR_BORDER;</span>
-<span class="fc" id="L139">        float innerRectY = y + HEALTH_BAR_BORDER;</span>
-<span class="fc" id="L140">        float innerRectW = HEALTH_BAR_LENGTH - HEALTH_BAR_BORDER*2f;</span>
-<span class="fc" id="L141">        float innerRectH = HEALTH_BAR_HEIGHT - HEALTH_BAR_BORDER*2f;</span>
+<span class="fc" id="L140">        float innerRectX = x + HEALTH_BAR_BORDER;</span>
+<span class="fc" id="L141">        float innerRectY = y + HEALTH_BAR_BORDER;</span>
+<span class="fc" id="L142">        float innerRectW = HEALTH_BAR_LENGTH - HEALTH_BAR_BORDER*2f;</span>
+<span class="fc" id="L143">        float innerRectH = HEALTH_BAR_HEIGHT - HEALTH_BAR_BORDER*2f;</span>
 
         // draws fullness-bar for goose.
-<span class="fc" id="L144">        shapeRenderer.setColor(Color.WHITE);</span>
-<span class="fc" id="L145">        shapeRenderer.rect(x, y, HEALTH_BAR_LENGTH, HEALTH_BAR_HEIGHT);</span>
+<span class="fc" id="L146">        shapeRenderer.setColor(Color.WHITE);</span>
+<span class="fc" id="L147">        shapeRenderer.rect(x, y, HEALTH_BAR_LENGTH, HEALTH_BAR_HEIGHT);</span>
 
-<span class="fc" id="L147">        shapeRenderer.setColor(Color.GRAY);</span>
-<span class="fc" id="L148">        shapeRenderer.rect(innerRectX, innerRectY, innerRectW, innerRectH);</span>
+<span class="fc" id="L149">        shapeRenderer.setColor(Color.GRAY);</span>
+<span class="fc" id="L150">        shapeRenderer.rect(innerRectX, innerRectY, innerRectW, innerRectH);</span>
 
-<span class="fc" id="L150">        shapeRenderer.setColor(Color.PURPLE);</span>
-<span class="fc" id="L151">        shapeRenderer.rect(innerRectX, innerRectY, innerRectW * fullnessRatio, innerRectH);</span>
-<span class="fc" id="L152">    }</span>
+<span class="fc" id="L152">        shapeRenderer.setColor(Color.PURPLE);</span>
+<span class="fc" id="L153">        shapeRenderer.rect(innerRectX, innerRectY, innerRectW * fullnessRatio, innerRectH);</span>
+<span class="fc" id="L154">    }</span>
 
     // called when seed collides with goose
     public void hit(SeedProjectile seed) {
-<span class="fc bfc" id="L156" title="All 2 branches covered.">        if (hitTimer &lt;= 0) {</span>
-<span class="fc" id="L157">            increaseFullness(seed.getCalories()*player.getDamageBoost());</span>
-<span class="fc" id="L158">            hitTimer = HIT_COOLDOWN;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (hitTimer &lt;= 0) {</span>
+<span class="fc" id="L159">            increaseFullness(seed.getCalories()*player.getDamageBoost());</span>
+<span class="fc" id="L160">            hitTimer = HIT_COOLDOWN;</span>
         }
-<span class="fc" id="L160">    }</span>
+<span class="fc" id="L162">    }</span>
 
     // called when goose is full
     public void runawaySequence() {
-<span class="fc" id="L164">        fullness = maxFullness; // prevents fullness going past max and messing with the fullness bar</span>
-<span class="fc" id="L165">        Full = true;</span>
-<span class="fc" id="L166">    }</span>
+<span class="fc" id="L166">        fullness = maxFullness; // prevents fullness going past max and messing with the fullness bar</span>
+<span class="fc" id="L167">        Full = true;</span>
+<span class="fc" id="L168">    }</span>
 
     // called when goose has reached its despawn location
     public void despawn() {
-<span class="fc" id="L170">        shouldDespawn = true;</span>
-<span class="fc" id="L171">    }</span>
+<span class="fc" id="L172">        shouldDespawn = true;</span>
+<span class="fc" id="L173">    }</span>
 
 
     // getters
-<span class="fc" id="L175">    public float getFullness() { return fullness ;}</span>
+<span class="fc" id="L177">    public float getFullness() { return fullness ;}</span>
 
     // increments fullness
     public void increaseFullness(float increase) {
-<span class="fc" id="L179">        fullness += increase;</span>
-<span class="fc" id="L180">    }</span>
+<span class="fc" id="L181">        fullness += increase;</span>
+<span class="fc" id="L182">    }</span>
 
     // setters
     public void setSpeed(float newSpeed) {
-<span class="fc" id="L184">        speed = newSpeed;</span>
-<span class="fc" id="L185">    }</span>
+<span class="fc" id="L186">        speed = newSpeed;</span>
+<span class="fc" id="L187">    }</span>
 
     public void setDamage(float newDamage) {
-<span class="fc" id="L188">        damage = newDamage;</span>
-<span class="fc" id="L189">    }</span>
+<span class="fc" id="L190">        damage = newDamage;</span>
+<span class="fc" id="L191">    }</span>
+
+    public float getDamage() {
+<span class="nc" id="L194">        return  damage;</span>
+    }
 
     public void setMaxFullness(float newMax) {
-<span class="fc" id="L192">        maxFullness = newMax;</span>
-<span class="fc" id="L193">    }</span>
+<span class="fc" id="L198">        maxFullness = newMax;</span>
+<span class="fc" id="L199">    }</span>
 
     public int getPointsOnFeed() {
-<span class="fc" id="L196">        return pointsOnFeed;</span>
+<span class="fc" id="L202">        return pointsOnFeed;</span>
     }
+
+    public String getLabel() {
+<span class="nc" id="L206">        return label;</span>
+    }
+
+    public void setLabel(String label) {
+<span class="nc" id="L210">        this.label = label;</span>
+<span class="nc" id="L211">    }</span>
+
+    public void setTextures(Texture normal, Texture flipped){
+<span class="nc" id="L214">        this.normal = normal;</span>
+<span class="nc" id="L215">        this.flipped = flipped;</span>
+<span class="nc" id="L216">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FrenzyEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">FrenzyEvent.java</span></div><h1>FrenzyEvent.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.Array;
+
+import java.util.Objects;
+
+public class FrenzyEvent extends Event {
+    private final Array&lt;Goose&gt; geese;
+    private final float damageBuff;
+
+    private Texture frenzyGosling;
+    private Texture frenzyGoslingFlipped;
+    private Texture frenzyGoose;
+    private Texture frenzyGooseFlipped;
+
+    private Texture gooseTex;
+    private Texture gooseFlipped;
+    private Texture gosling;
+    private Texture goslingFlipped;
+
+    public FrenzyEvent(float fullCooldown, float fullDuration, float interval,  float extraDamage , Array&lt;Goose&gt; geese) {
+<span class="fc" id="L23">        super(fullCooldown, fullDuration, interval);</span>
+<span class="fc" id="L24">        this.geese = geese;</span>
+<span class="fc" id="L25">        this.damageBuff = extraDamage;</span>
+<span class="fc" id="L26">    }</span>
+
+    @Override
+    protected void startEvent() {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (frenzyGoose != null) return;</span>
+<span class="fc" id="L31">        frenzyGosling = new Texture(&quot;gosling_frenzy.png&quot;);</span>
+<span class="fc" id="L32">        frenzyGoslingFlipped = new Texture(&quot;gosling_frenzy_flipped.png&quot;);</span>
+<span class="fc" id="L33">        frenzyGoose = new Texture(&quot;goose_frenzy.png&quot;);</span>
+<span class="fc" id="L34">        frenzyGooseFlipped = new Texture(&quot;goose_frenzy_flipped.png&quot;);</span>
+
+
+<span class="fc" id="L37">        gooseTex = new Texture(&quot;Goose.png&quot;);</span>
+<span class="fc" id="L38">        gooseFlipped = new Texture(&quot;flipped_Goose.png&quot;);</span>
+<span class="fc" id="L39">        gosling = new Texture(&quot;gosling.png&quot;);</span>
+<span class="fc" id="L40">        goslingFlipped = new Texture(&quot;gosling_flipped.png&quot;);</span>
+<span class="fc" id="L41">    }</span>
+
+    @Override
+    protected void fireEvent() {
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (Goose goose : geese){</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (Objects.equals(goose.getLabel(), &quot;goose&quot;)){</span>
+<span class="fc" id="L47">                goose.setLabel(&quot;buffGoose&quot;);</span>
+<span class="fc" id="L48">                goose.setTextures(frenzyGoose, frenzyGooseFlipped);</span>
+<span class="fc" id="L49">                goose.setDamage(goose.getDamage() + damageBuff);</span>
+            }
+
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            if (Objects.equals(goose.getLabel(), &quot;gosling&quot;)){</span>
+<span class="fc" id="L53">                goose.setLabel(&quot;buffGosling&quot;);</span>
+<span class="fc" id="L54">                goose.setTextures(frenzyGosling, frenzyGoslingFlipped);</span>
+<span class="fc" id="L55">                goose.setDamage(goose.getDamage() + damageBuff);</span>
+            }
+<span class="fc" id="L57">        }</span>
+
+<span class="fc" id="L59">    }</span>
+
+    @Override
+    protected void endEvent() {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (Goose goose : geese){</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            if (Objects.equals(goose.getLabel(), &quot;buffGoose&quot;)){</span>
+<span class="fc" id="L65">                goose.setLabel(&quot;goose&quot;);</span>
+<span class="fc" id="L66">                goose.setTextures(gooseTex, gooseFlipped);</span>
+<span class="fc" id="L67">                goose.setDamage(goose.getDamage() - damageBuff);</span>
+            }
+
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (Objects.equals(goose.getLabel(), &quot;buffGosling&quot;)){</span>
+<span class="fc" id="L71">                goose.setLabel(&quot;gosling&quot;);</span>
+<span class="fc" id="L72">                goose.setTextures(gosling, goslingFlipped);</span>
+<span class="fc" id="L73">                goose.setDamage(goose.getDamage() - damageBuff);</span>
+            }
+<span class="fc" id="L75">        }</span>
+<span class="fc" id="L76">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

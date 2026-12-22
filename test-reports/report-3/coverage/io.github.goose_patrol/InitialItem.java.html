@@ -7,7 +7,12 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 // all initial inventory items should extend this class
 public abstract class InitialItem extends Item{
 
+    public static final int USE_POINTS = 10;
+    public static final int SMART_USE_POINTS = 25;
+    public static final float LOW_HEALTH_FRACTION = 0.3f;
+
     protected final GameCounter counter;
+    private ScoreNotifications scoring;
 
     /**
      * @param texture   item texture
@@ -19,23 +24,46 @@ public abstract class InitialItem extends Item{
      * @param counter   counts this item each time it is used
      */
     public InitialItem(Texture texture, float x, float y, float w, float h, float COOLDOWN, Player player, GameCounter counter) {
-<span class="fc" id="L22">        super(texture, x, y, w, h, COOLDOWN, player);</span>
-<span class="fc" id="L23">        this.counter = counter;</span>
-<span class="fc" id="L24">    }</span>
+<span class="fc" id="L27">        super(texture, x, y, w, h, COOLDOWN, player);</span>
+<span class="fc" id="L28">        this.counter = counter;</span>
+<span class="fc" id="L29">    }</span>
 
     public abstract void use();
 
+    public abstract String getName();
+
+    protected boolean isSmartUse() {
+<span class="fc" id="L36">        return false;</span>
+    }
+
+    protected String getSmartUseReason() {
+<span class="fc" id="L40">        return &quot;Smart &quot; + getName().toLowerCase() + &quot; at low health&quot;;</span>
+    }
+
+    protected boolean playerOnLowHealth() {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        return player.getHealth() &lt;= player.MAX_HEALTH * LOW_HEALTH_FRACTION;</span>
+    }
+
+    public void setScoring(ScoreNotifications scoring) {
+<span class="fc" id="L48">        this.scoring = scoring;</span>
+<span class="fc" id="L49">    }</span>
+
     @Override
     public void update(float delta, boolean activated){
-<span class="fc bfc" id="L30" title="All 4 branches covered.">        if (activated &amp;&amp; cooldownLeft &lt;= 0) {</span>
-<span class="fc" id="L31">            cooldownLeft = COOLDOWN;</span>
-<span class="fc" id="L32">            use();</span>
-<span class="fc" id="L33">            counter.itemUsed();</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">        if (activated &amp;&amp; cooldownLeft &lt;= 0) {</span>
+<span class="fc" id="L54">            cooldownLeft = COOLDOWN;</span>
+<span class="fc" id="L55">            boolean smart = isSmartUse();</span>
+<span class="fc" id="L56">            use();</span>
+<span class="fc" id="L57">            counter.itemUsed();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (scoring != null) {</span>
+<span class="fc" id="L59">                scoring.award(getName() + &quot; used&quot;, USE_POINTS);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                if (smart) scoring.award(getSmartUseReason(), SMART_USE_POINTS);</span>
+            }
         }
-<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (cooldownLeft &gt;= 0) cooldownLeft -= delta;</span>
-<span class="fc" id="L36">    }</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (cooldownLeft &gt;= 0) cooldownLeft -= delta;</span>
+<span class="fc" id="L64">    }</span>
     public void draw(Batch batch) {
-<span class="nc" id="L38">        super.draw(batch);</span>
-<span class="nc" id="L39">    }</span>
+<span class="nc" id="L66">        super.draw(batch);</span>
+<span class="nc" id="L67">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

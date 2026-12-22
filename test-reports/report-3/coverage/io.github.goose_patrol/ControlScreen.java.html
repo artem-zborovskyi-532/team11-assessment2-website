@@ -15,122 +15,116 @@ import com.badlogic.gdx.utils.viewport.Viewport;
  *  - Also shows control scheme.
  **/
 public class ControlScreen extends ScreenAdapter {
+<span class="nc" id="L18">    private static final String[] CONTROLS = {</span>
+            &quot;W / UP - Up&quot;,
+            &quot;A / LEFT - Left&quot;,
+            &quot;S / DOWN - Down&quot;,
+            &quot;D / RIGHT - Right&quot;,
+            &quot;Left click - Shoot seeds&quot;,
+            &quot;1 - Shield&quot;,
+            &quot;2 - Premium seeds&quot;,
+            &quot;3 - Heal&quot;,
+            &quot;4 - Multi-shot&quot;,
+            &quot;5 - Speed boost&quot;,
+            &quot;Esc / Q - Pause / Play&quot;,
+            &quot;&quot;,
+            &quot;After the game:&quot;,
+            &quot;R - Play again&quot;,
+            &quot;L - Leaderboard&quot;,
+            &quot;A - Achievements&quot;
+    };
+
     private final MainGame game;
     private final Batch batch;
     private final BitmapFont smallFont;
     private final BitmapFont bigFont;
-<span class="nc" id="L22">    private final Viewport viewport = new ScreenViewport();</span>
-<span class="nc" id="L23">    private final GlyphLayout layout = new GlyphLayout();</span>
+<span class="nc" id="L41">    private final Viewport viewport = new ScreenViewport();</span>
+<span class="nc" id="L42">    private final GlyphLayout layout = new GlyphLayout();</span>
 
     // split texture into own field so can clear from GPU later
-<span class="nc" id="L26">    private final Texture controlsTexture = new Texture(&quot;WASDimg.png&quot;);</span>
-<span class="nc" id="L27">    private final Sprite controls = new Sprite(controlsTexture);</span>
+<span class="nc" id="L45">    private final Texture controlsTexture = new Texture(&quot;WASDimg.png&quot;);</span>
+<span class="nc" id="L46">    private final Sprite controls = new Sprite(controlsTexture);</span>
 
 
-<span class="nc" id="L30">    public ControlScreen(MainGame game) {</span>
-<span class="nc" id="L31">        this.game = game;</span>
-<span class="nc" id="L32">        batch = game.getBatch();</span>
-<span class="nc" id="L33">        bigFont = GooseUtil.getFont(Color.WHITE, 70);</span>
-<span class="nc" id="L34">        smallFont = GooseUtil.getFont(Color.WHITE, 33);</span>
+<span class="nc" id="L49">    public ControlScreen(MainGame game) {</span>
+<span class="nc" id="L50">        this.game = game;</span>
+<span class="nc" id="L51">        batch = game.getBatch();</span>
+<span class="nc" id="L52">        bigFont = GooseUtil.getFont(Color.WHITE, 70);</span>
+<span class="nc" id="L53">        smallFont = GooseUtil.getFont(Color.WHITE, 33);</span>
 
-<span class="nc" id="L36">        controls.scale(1.5f);</span>
-<span class="nc" id="L37">    }</span>
+<span class="nc" id="L55">        controls.scale(1.5f);</span>
+<span class="nc" id="L56">    }</span>
 
     @Override
     public void resize(int width, int height) {
         // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
         // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-<span class="nc bnc" id="L43" title="All 4 branches missed.">        if(width &lt;= 0 || height &lt;= 0) return;</span>
+<span class="nc bnc" id="L62" title="All 4 branches missed.">        if(width &lt;= 0 || height &lt;= 0) return;</span>
 
-<span class="nc" id="L45">        viewport.update(width, height, true);</span>
-<span class="nc" id="L46">    }</span>
+<span class="nc" id="L64">        viewport.update(width, height, true);</span>
+<span class="nc" id="L65">    }</span>
 
     @Override
     public void render(float delta) {
         // Screen drawn here. &quot;delta&quot; is the time since last render in seconds.
         // called over and over ~60 times per second
-<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {</span>
             // when a key is pressed the next screen &quot;GameScreen&quot; is called.
-<span class="nc" id="L54">            game.setScreen(new PlayerScreen(game));</span>
-<span class="nc" id="L55">            dispose();</span>
-<span class="nc" id="L56">            return; //stops rendering</span>
+<span class="nc" id="L73">            game.setScreen(new PlayerScreen(game));</span>
+<span class="nc" id="L74">            dispose();</span>
+<span class="nc" id="L75">            return; //stops rendering</span>
         }
 
         // clears screen and applies centred viewport
-<span class="nc" id="L60">        ScreenUtils.clear(Color.BLACK);</span>
-<span class="nc" id="L61">        viewport.apply();</span>
-<span class="nc" id="L62">        batch.setProjectionMatrix(viewport.getCamera().combined);</span>
+<span class="nc" id="L79">        ScreenUtils.clear(Color.BLACK);</span>
+<span class="nc" id="L80">        viewport.apply();</span>
+<span class="nc" id="L81">        batch.setProjectionMatrix(viewport.getCamera().combined);</span>
 
         // sends all draw instructions to GPU in a 'batch' - efficient
-<span class="nc" id="L65">        batch.begin();</span>
+<span class="nc" id="L84">        batch.begin();</span>
 
         // gets pos of centre of the screen
-<span class="nc" id="L68">        float XCentre = viewport.getWorldWidth() / 2;</span>
-<span class="nc" id="L69">        float YCentre = viewport.getWorldHeight() / 2;</span>
+<span class="nc" id="L87">        float XCentre = viewport.getWorldWidth() / 2;</span>
+<span class="nc" id="L88">        float YCentre = viewport.getWorldHeight() / 2;</span>
 
         // pos of controls sprite
-<span class="nc" id="L72">        float Control_sprite_X = XCentre - 350;</span>
-<span class="nc" id="L73">        float Control_sprite_Y = YCentre - 50;</span>
+<span class="nc" id="L91">        float Control_sprite_X = XCentre - 350;</span>
+<span class="nc" id="L92">        float Control_sprite_Y = YCentre - 50;</span>
 
         // y pos of text
-<span class="nc" id="L76">        float y = YCentre + 330;</span>
-<span class="nc" id="L77">        float x = XCentre + 200;</span>
+<span class="nc" id="L95">        float y = YCentre + 330;</span>
+<span class="nc" id="L96">        float x = XCentre + 200;</span>
 
         // Draws control scheme help on screen
-<span class="nc" id="L80">        int lineSpacing = 35; // line spacing to make spacing easier to change</span>
+<span class="nc" id="L99">        int lineSpacing = 35; // line spacing to make spacing easier to change</span>
 
-<span class="nc" id="L82">        layout.setText(bigFont, &quot;GOOSE PATROL&quot;); // layout.width helps us find the center of the text</span>
-<span class="nc" id="L83">        bigFont.draw(batch,layout, (XCentre - (layout.width/2)), y);</span>
-<span class="nc" id="L84">        y -= lineSpacing * 7;</span>
+<span class="nc" id="L101">        layout.setText(bigFont, &quot;GOOSE PATROL&quot;); // layout.width helps us find the center of the text</span>
+<span class="nc" id="L102">        bigFont.draw(batch,layout, (XCentre - (layout.width/2)), y);</span>
+<span class="nc" id="L103">        y -= lineSpacing * 4;</span>
 
-<span class="nc" id="L86">        layout.setText(smallFont, &quot;W / UP - Up&quot;);</span>
-<span class="nc" id="L87">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L88">        y -= lineSpacing;</span>
-<span class="nc" id="L89">        layout.setText(smallFont, &quot;A / LEFT - Left&quot;);</span>
-<span class="nc" id="L90">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L91">        y -= lineSpacing;</span>
-<span class="nc" id="L92">        layout.setText(smallFont, &quot;S / DOWN - Down&quot;);</span>
-<span class="nc" id="L93">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L94">        y -= lineSpacing;</span>
-<span class="nc" id="L95">        layout.setText(smallFont, &quot;D / RIGHT - Right&quot;);</span>
-<span class="nc" id="L96">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L97">        y -= lineSpacing;</span>
-<span class="nc" id="L98">        layout.setText(smallFont, &quot;1 - Use 1st item&quot;);</span>
-<span class="nc" id="L99">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L100">        y -= lineSpacing;</span>
-<span class="nc" id="L101">        layout.setText(smallFont, &quot;2 - Use 2nd item&quot;);</span>
-<span class="nc" id="L102">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L103">        y -= lineSpacing;</span>
-<span class="nc" id="L104">        layout.setText(smallFont, &quot;R - Restart game&quot;);</span>
-<span class="nc" id="L105">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L106">        y -= lineSpacing;</span>
-<span class="nc" id="L107">        layout.setText(smallFont, &quot;Esc / Q - Pause / Play&quot;);</span>
-<span class="nc" id="L108">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L109">        y -= lineSpacing;</span>
-<span class="nc" id="L110">        layout.setText(smallFont, &quot;\n&quot;);</span>
-<span class="nc" id="L111">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L112">        y -= lineSpacing;</span>
-<span class="nc" id="L113">        layout.setText(smallFont, &quot;Mouse - Point and left-click\nto shoot seeds&quot;);</span>
-<span class="nc" id="L114">        smallFont.draw(batch,layout, x, y);</span>
-<span class="nc" id="L115">        y -= lineSpacing;</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        for (String line : CONTROLS) {</span>
+<span class="nc" id="L106">            layout.setText(smallFont, line);</span>
+<span class="nc" id="L107">            smallFont.draw(batch, layout, x, y);</span>
+<span class="nc" id="L108">            y -= lineSpacing;</span>
+        }
 
-<span class="nc" id="L117">        controls.setPosition(Control_sprite_X, Control_sprite_Y);</span>
-<span class="nc" id="L118">        controls.draw(batch);</span>
-<span class="nc" id="L119">        y -= lineSpacing * 7;</span>
+<span class="nc" id="L111">        controls.setPosition(Control_sprite_X, Control_sprite_Y);</span>
+<span class="nc" id="L112">        controls.draw(batch);</span>
+<span class="nc" id="L113">        y -= lineSpacing;</span>
 
-<span class="nc" id="L121">        layout.setText(smallFont, &quot;Press SPACE key to continue...&quot;);</span>
-<span class="nc" id="L122">        smallFont.draw(batch, layout, (XCentre - (layout.width/2)), y);</span>
+<span class="nc" id="L115">        layout.setText(smallFont, &quot;Press SPACE key to continue...&quot;);</span>
+<span class="nc" id="L116">        smallFont.draw(batch, layout, (XCentre - (layout.width/2)), y);</span>
 
-<span class="nc" id="L124">        batch.end();</span>
+<span class="nc" id="L118">        batch.end();</span>
         // end of draw batch
-<span class="nc" id="L126">    }</span>
+<span class="nc" id="L120">    }</span>
 
     // clears font and WASD image from GPU
     @Override
     public void dispose() {
-<span class="nc" id="L131">        bigFont.dispose();</span>
-<span class="nc" id="L132">        smallFont.dispose();</span>
-<span class="nc" id="L133">        controlsTexture.dispose();</span>
-<span class="nc" id="L134">    }</span>
+<span class="nc" id="L125">        bigFont.dispose();</span>
+<span class="nc" id="L126">        smallFont.dispose();</span>
+<span class="nc" id="L127">        controlsTexture.dispose();</span>
+<span class="nc" id="L128">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

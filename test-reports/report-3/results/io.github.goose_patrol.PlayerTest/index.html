@@ -41,7 +41,7 @@
 <tr>
 <td>
 <div class="infoBox">
-<div class="counter">32</div>
+<div class="counter">36</div>
 <p>tests</p>
 </div>
 </td>
@@ -59,7 +59,7 @@
 </td>
 <td>
 <div class="infoBox duration">
-<div class="counter">0.939s</div>
+<div class="counter">0.384s</div>
 <p>duration</p>
 </div>
 </td>
@@ -90,12 +90,48 @@
 </thead>
 <tbody>
 <tr>
+<td class="success">FR_EVENT_COUNTER: combining shield + healing again after one ends counts another event</td>
+<td class="path">bothItemsCountAgainAfterGap()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="10">0.010s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">FR_EVENT_COUNTER: combining shield + healing counts one event, only once while both stay active</td>
+<td class="path">bothItemsCountOnce()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="2">0.002s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
 <td class="success">FR_ITEM_EFFECT: shield and healing together heal at double rate</td>
 <td class="path">bothItemsDoubleHealing()</td>
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="5">0.005s</td>
+<td data-sort-value="2">0.002s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">UR_ACHIEVEMENTS: combining shield + healing reports the combo for the Double Up achievement</td>
+<td class="path">bothItemsReportAchievement()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="165">0.165s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Combining shield + healing without a counter set does not fail</td>
+<td class="path">bothItemsWithoutCounter()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="4">0.004s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -104,7 +140,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="10">0.010s</td>
+<td data-sort-value="4">0.004s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -113,7 +149,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="7">0.007s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -122,7 +158,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="47">0.047s</td>
+<td data-sort-value="11">0.011s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -131,7 +167,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="4">0.004s</td>
+<td data-sort-value="3">0.003s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -140,7 +176,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="5">0.005s</td>
+<td data-sort-value="3">0.003s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -149,7 +185,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="3">0.003s</td>
+<td data-sort-value="6">0.006s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -158,7 +194,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="5">0.005s</td>
+<td data-sort-value="6">0.006s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -167,7 +203,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="2">0.002s</td>
+<td data-sort-value="3">0.003s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -176,7 +212,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="10">0.010s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -185,7 +221,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="325">0.325s</td>
+<td data-sort-value="4">0.004s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -203,7 +239,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="5">0.005s</td>
+<td data-sort-value="1">0.001s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -212,7 +248,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="4">0.004s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -221,7 +257,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="4">0.004s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -232,7 +268,7 @@
 <td>8</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="306">0.306s</td>
+<td data-sort-value="96">0.096s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -241,7 +277,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="5">0.005s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -250,7 +286,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="4">0.004s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -259,7 +295,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="4">0.004s</td>
+<td data-sort-value="3">0.003s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -268,7 +304,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="4">0.004s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -277,7 +313,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="5">0.005s</td>
+<td data-sort-value="3">0.003s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -286,7 +322,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="4">0.004s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -304,7 +340,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="5">0.005s</td>
+<td data-sort-value="2">0.002s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -313,7 +349,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="83">0.083s</td>
+<td data-sort-value="6">0.006s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 </tbody>
@@ -330,7 +366,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.8.0</a> at 21 Dec 2026, 23:10:28</p>
+<a href="https://www.gradle.org">Gradle 9.8.0</a> at 22 Dec 2026, 04:15:18</p>
 </div>
 </div>
 </body>
