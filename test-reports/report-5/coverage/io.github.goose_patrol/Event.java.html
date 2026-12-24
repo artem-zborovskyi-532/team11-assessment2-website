@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Event.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">Event.java</span></div><h1>Event.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+public abstract class Event {
+    private float duration;
+    private float fullDuration;
+    private float cooldown;
+    private float fullCooldown;
+    private boolean canResetDuration;
+    private float actionInterval; // the cooldown between repeated actions that occur during the duration of the event
+    private float sinceLastAction;
+    private boolean eventActive;
+
+<span class="fc" id="L13">    public Event(float fullCooldown, float fullDuration) {</span>
+<span class="fc" id="L14">        this.fullCooldown = fullCooldown;</span>
+<span class="fc" id="L15">        cooldown = fullCooldown;</span>
+<span class="fc" id="L16">        this.fullDuration = fullDuration;</span>
+<span class="fc" id="L17">        duration = 0f;</span>
+<span class="fc" id="L18">        canResetDuration = true;</span>
+<span class="fc" id="L19">        sinceLastAction = 0f;</span>
+<span class="fc" id="L20">        actionInterval = 2f;</span>
+<span class="fc" id="L21">        eventActive = false;</span>
+<span class="fc" id="L22">    }</span>
+
+<span class="fc" id="L24">    public Event(float fullCooldown, float fullDuration, float actionInterval) {</span>
+<span class="fc" id="L25">        this.fullCooldown = fullCooldown;</span>
+<span class="fc" id="L26">        cooldown = fullCooldown;</span>
+<span class="fc" id="L27">        this.fullDuration = fullDuration;</span>
+<span class="fc" id="L28">        duration = 0f;</span>
+<span class="fc" id="L29">        canResetDuration = true;</span>
+<span class="fc" id="L30">        sinceLastAction = 0f;</span>
+<span class="fc" id="L31">        this.actionInterval = actionInterval;</span>
+<span class="fc" id="L32">    }</span>
+
+    public float getDuration() {
+<span class="fc" id="L35">        return duration;</span>
+    }
+
+    public void setDuration(float duration) {
+<span class="nc" id="L39">        this.fullDuration = duration;</span>
+<span class="nc" id="L40">    }</span>
+
+    public void resetDuration(){
+<span class="fc" id="L43">        this.duration = fullDuration;</span>
+<span class="fc" id="L44">    }</span>
+
+    public void clearCooldown(){
+<span class="pc bpc" id="L47" title="1 of 4 branches missed.">        if (duration &lt;= 0 &amp;&amp; canResetDuration){</span>
+<span class="fc" id="L48">            cooldown = 0;</span>
+        }
+<span class="fc" id="L50">    }</span>
+
+    public void tick(float delta){
+<span class="fc bfc" id="L53" title="All 6 branches covered.">        if (cooldown &lt;= 0 &amp;&amp; duration &lt;= 0 &amp;&amp; canResetDuration){</span>
+            // reset duration
+<span class="fc" id="L55">            canResetDuration = false;</span>
+<span class="fc" id="L56">            startEvent();</span>
+<span class="fc" id="L57">            eventActive = true;</span>
+<span class="fc" id="L58">            resetDuration();</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        } else if (cooldown &lt;= 0 &amp;&amp; duration &lt;= 0) {</span>
+            // reset cooldown
+<span class="fc" id="L61">            canResetDuration = true;</span>
+<span class="fc" id="L62">            endEvent();</span>
+<span class="fc" id="L63">            eventActive = false;</span>
+<span class="fc" id="L64">            resetCooldown();</span>
+        }
+
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (duration &gt; 0){</span>
+<span class="fc" id="L68">            duration -= delta;</span>
+<span class="fc" id="L69">            sinceLastAction += delta;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (sinceLastAction &gt; actionInterval){</span>
+<span class="fc" id="L71">                sinceLastAction = 0;</span>
+<span class="fc" id="L72">                fireEvent();</span>
+            }
+        } else {
+<span class="fc" id="L75">            cooldown -= delta;</span>
+        }
+<span class="fc" id="L77">    }</span>
+
+    public float getCooldown() {
+<span class="nc" id="L80">        return cooldown;</span>
+    }
+
+    public void setCooldown(float cooldown) {
+<span class="nc" id="L84">        this.fullCooldown = cooldown;</span>
+<span class="nc" id="L85">    }</span>
+
+    public void resetCooldown(){
+<span class="fc" id="L88">        this.cooldown = fullCooldown;</span>
+<span class="fc" id="L89">    }</span>
+
+    public boolean eventActive(){
+<span class="fc" id="L92">        return eventActive;</span>
+    }
+
+    protected abstract void startEvent(); // use for start of event notifications
+    protected abstract void fireEvent(); // do a repeated event action
+    protected abstract void endEvent(); // use for end of event notifications
+
+    public void setActionInterval(float actionInterval) {
+<span class="nc" id="L100">        this.actionInterval = actionInterval;</span>
+<span class="nc" id="L101">    }</span>
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

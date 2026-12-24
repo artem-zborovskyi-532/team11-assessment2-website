@@ -40,6 +40,10 @@
             <li>
                 <a class="link" href="#fixes-journal">6. Fixes and Updated Tests Journal</a>
             </li>
+
+            <li>
+                <a class="link" href="#triggers-journal">7. Event Triggers and End Screen Testing Journal</a>
+            </li>
         </ul>
 
         <div class="information-unit">
@@ -1232,7 +1236,7 @@
                 held by a new <code>GameCounter</code> class, which is passed to the inventory items, the statue, the player and
                 the timed events instead of being a static field of <code>GameScreen</code>. Every inventory item and floor
                 pickup counts as an item used. Breaking the statue, using the shield and heal together, and each start of the
-                migration, gosling and frenzy events count as events found. A <code>StatsPanel</code> was added to the HUD to show
+                migration, gosling and frenzy events count as events found; section 7 describes how this changed later. A <code>StatsPanel</code> was added to the HUD to show
                 the player's stats, active effects and the change made by each pickup as text, the pickup pool is reset at the start
                 of each game so a revive can appear in every game, and the HUD boxes, including the event announcements, were changed to translucent black with white text, with a short
                 description under each announcement of what the event does.
@@ -1562,6 +1566,155 @@
                 The three manual tests that failed in section 4 were run again on 22 December 2026 and now pass. MT-NI-04 passes because every
                 item is counted by <code>InitialItem</code>, MT-SC-02 because each item use adds points, and MT-LB-02 because earlier scores
                 are still listed after the game is closed and reopened.
+            </p>
+        </div>
+
+        <div class="information-unit">
+            <h2 id="triggers-journal">7. Event Triggers and End Screen Testing Journal</h2>
+
+            <p>
+                This round tests the objects that trigger events. The migration, gosling swarm and frenzy used to start on timers.
+                Each now starts when the player breaks an object on the map with three hits, in the same way as the long boi statue:
+                the snowflake starts the migration, the nest starts the gosling swarm and the berry pile starts the frenzy.
+                After that, the event comes back each time its cooldown runs out. A frenzy now affects long bois as well.
+                A fourth object, the horn, starts a new event that stuns every goose for 15 seconds and happens only once in a game.
+            </p>
+
+            <p>
+                The end of a game was changed too. Pressing SPACE on the leaderboard or achievements screen used to start a new game.
+                It now goes back to the win or lose screen, which keeps the result, score and counts, so the player can look at both
+                screens before pressing R to play again.
+            </p>
+
+            <p>
+                <code>GameScreenTest</code> breaks each object in the real game screen and checks which event starts, what the events
+                counter shows, and that the player and geese cannot walk through the object. <code>EventTest</code> now tests the timing
+                of events, because they are counted when their object breaks and no longer by the <code>Event</code> class.
+            </p>
+
+            <div class="download-btns-wrapper">
+                <a href="../test-files/GameScreenTest-v2.java" download class="download-btn">GameScreenTest (updated)</a>
+                <a href="../test-files/TimedEventsTest-v2.java" download class="download-btn">TimedEventsTest (updated)</a>
+                <a href="../test-files/ScreensTest-v2.java" download class="download-btn">ScreensTest (updated)</a>
+                <a href="../test-files/EventTest-v2.java" download class="download-btn">EventTest (updated)</a>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Req ID</th>
+                            <th scope="col">Test(s)</th>
+                            <th scope="col">Type</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">UR_EVENTS</td>
+                            <td><code>GameScreenTest.eventsWaitForTriggers</code>, <code>triggerStartsItsEvent</code>, <code>seedsBreakTrigger</code>, <code>goslingsArrive</code>, <code>eachKindHasItsOwnFullness</code>, <code>eventsAnnounced</code>; <code>hornStunsGeese</code>; <code>TimedEventsTest.frenzyAffectsLongBoi</code>, <code>honkWaitsForCooldown</code>, <code>honkStunsGeese</code>, <code>stunnedGooseStandsStill</code>, <code>fullGooseIgnoresHonk</code>, <code>honkHappensOnce</code>; <code>EventTest</code> (6 tests: when an event starts, ends and comes back, and how clearing its cooldown makes it start at once)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_EVENT_COUNTER</td>
+                            <td><code>GameScreenTest.triggerCountedOnce</code> (each object is counted once when it breaks, and not again when its event comes back; the horn event does not come back)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_MAP_LIMITS</td>
+                            <td><code>GameScreenTest.cannotWalkThroughTrigger</code>, <code>geeseCannotWalkThroughTrigger</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">QR_APPEARANCE</td>
+                            <td><code>TimedEventsTest.frenzyTexturesLongBoi</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">FR_WIN, UR_LOSE</td>
+                            <td><code>GameScreenTest.backToWinScreen</code>, <code>backToLoseScreen</code> (each from the leaderboard and from the achievements)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_LEADERBOARD</td>
+                            <td><code>ScreensTest.leaderboardGoesBack</code>; <code>GameScreenTest.bothOpenedThenRestart</code> (the score is saved once, however often the screens are opened)</td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">UR_ACHIEVEMENTS</td>
+                            <td><code>ScreensTest.achievementsGoBack</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">Supporting tests</td>
+                            <td><code>GameScreenTest.restartAfterFrenzy</code>; <code>TimedEventsTest.disposeBeforeFrenzy</code>, <code>disposeAfterFrenzy</code>, <code>frenzyLoadsTexturesOnce</code></td>
+                            <td><span class="type-badge">Automated</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Summary of results</h3>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Measure</th>
+                            <th scope="col">Result</th>
+                            <th scope="col">Source</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td class="requirements-id">Tests run</td>
+                            <td>493 tests: 493 passed, 0 failed, 0 skipped</td>
+                            <td><a class="link" target="_blank" href="../test-reports/report-5/results/index.html">Test results</a></td>
+                        </tr>
+
+                        <tr>
+                            <td class="requirements-id">Coverage</td>
+                            <td>97% instructions, 93% branches overall. GameScreen and LeaderboardScreen are 99%, AchievementScreen 98%, Event 91%, and Goose, MigrationEvent, FrenzyEvent and HonkEvent are 100%. The only class not covered is Debugger, a development tool that is not part of the game</td>
+                            <td><a class="link" target="_blank" href="../test-reports/report-5/coverage/index.html">Coverage report</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Defects fixed</h3>
+
+            <p>
+                Six of the 459 tests from section 6 failed when they were run after the triggers were added. Three of them found a crash:
+                <code>GameScreenTest.restartKey</code>, <code>leaderboardKey</code> and <code>achievementsKey</code> failed because
+                <code>FrenzyEvent.dispose()</code> tried to dispose of textures that are only loaded when a frenzy starts. Pressing R, L or A
+                after a game stopped the program if the berry pile had not been broken. The method now does nothing if the textures were
+                never loaded, and the three tests pass unchanged.
+            </p>
+
+            <p>
+                The other three expected the old behaviour and were updated. <code>GameScreenTest.goslingsArrive</code> and
+                <code>eachKindHasItsOwnFullness</code> now break the nest instead of waiting for a timer, and
+                <code>TimedEventsTest.frenzyLoadsTexturesOnce</code> expects 12 textures instead of 8, because a frenzy now has textures
+                for the long boi as well.
+            </p>
+
+            <p>
+                Reading the code also showed that the snowflake, nest and berry pile were each counted as two events, once when they broke and once when their event started.
+                Each is now counted once, like the statue, which <code>GameScreenTest.triggerCountedOnce</code> checks for all four objects.
+                This test fails on the code from before the fix. The tests that checked the counting in the <code>Event</code> class were removed with it.
+            </p>
+
+            <p>
+                Two tests in <code>ScreensTest</code> expected SPACE to start a new game. They were replaced by
+                <code>leaderboardGoesBack</code> and <code>achievementsGoBack</code> when the end screen was changed.
             </p>
         </div>
     </div>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FrenzyEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">FrenzyEvent.java</span></div><h1>FrenzyEvent.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.Array;
+
+import java.util.Objects;
+
+public class FrenzyEvent extends Event {
+    private final Array&lt;Goose&gt; geese;
+    private final float damageBuff;
+
+    private Texture frenzyGosling;
+    private Texture frenzyGoslingFlipped;
+    private Texture frenzyGoose;
+    private Texture frenzyGooseFlipped;
+    private Texture frenzyLongboi;
+    private Texture frenzyLongboiFlipped;
+
+    private Texture gooseTex;
+    private Texture gooseFlipped;
+    private Texture gosling;
+    private Texture goslingFlipped;
+    private Texture longboi;
+    private Texture longboiFlipped;
+
+    public FrenzyEvent(float fullCooldown, float fullDuration, float interval,  float extraDamage , Array&lt;Goose&gt; geese) {
+<span class="fc" id="L27">        super(fullCooldown, fullDuration, interval);</span>
+<span class="fc" id="L28">        this.geese = geese;</span>
+<span class="fc" id="L29">        this.damageBuff = extraDamage;</span>
+<span class="fc" id="L30">    }</span>
+
+    @Override
+    protected void startEvent() {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (frenzyGoose != null) return;</span>
+<span class="fc" id="L35">        frenzyGosling = new Texture(&quot;gosling_frenzy.png&quot;);</span>
+<span class="fc" id="L36">        frenzyGoslingFlipped = new Texture(&quot;gosling_frenzy_flipped.png&quot;);</span>
+<span class="fc" id="L37">        frenzyGoose = new Texture(&quot;goose_frenzy.png&quot;);</span>
+<span class="fc" id="L38">        frenzyGooseFlipped = new Texture(&quot;goose_frenzy_flipped.png&quot;);</span>
+<span class="fc" id="L39">        frenzyLongboi = new Texture(&quot;Long_Boi_Frenzy.png&quot;);</span>
+<span class="fc" id="L40">        frenzyLongboiFlipped = new Texture(&quot;Long_Boi_Frenzy_Flipped.png&quot;);</span>
+
+
+<span class="fc" id="L43">        gooseTex = new Texture(&quot;Goose.png&quot;);</span>
+<span class="fc" id="L44">        gooseFlipped = new Texture(&quot;flipped_Goose.png&quot;);</span>
+<span class="fc" id="L45">        gosling = new Texture(&quot;gosling.png&quot;);</span>
+<span class="fc" id="L46">        goslingFlipped = new Texture(&quot;gosling_flipped.png&quot;);</span>
+<span class="fc" id="L47">        longboi = new Texture(&quot;Long_Boi.png&quot;);</span>
+<span class="fc" id="L48">        longboiFlipped = new Texture(&quot;flipped_Long_Boi.png&quot;);</span>
+<span class="fc" id="L49">    }</span>
+
+    @Override
+    protected void fireEvent() {
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (Goose goose : geese){</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">            switch (goose.getLabel()){</span>
+                case &quot;goose&quot;:
+<span class="fc" id="L56">                    goose.setLabel(&quot;buffGoose&quot;);</span>
+<span class="fc" id="L57">                    goose.setTextures(frenzyGoose, frenzyGooseFlipped);</span>
+<span class="fc" id="L58">                    goose.setDamage(goose.getDamage() + damageBuff);</span>
+<span class="fc" id="L59">                    break;</span>
+                case &quot;gosling&quot;:
+<span class="fc" id="L61">                    goose.setLabel(&quot;buffGosling&quot;);</span>
+<span class="fc" id="L62">                    goose.setTextures(frenzyGosling, frenzyGoslingFlipped);</span>
+<span class="fc" id="L63">                    goose.setDamage(goose.getDamage() + damageBuff);</span>
+<span class="fc" id="L64">                    break;</span>
+                case &quot;longboi&quot;:
+<span class="fc" id="L66">                    goose.setLabel(&quot;longestboi&quot;);</span>
+<span class="fc" id="L67">                    goose.setTextures(frenzyLongboi, frenzyLongboiFlipped);</span>
+<span class="fc" id="L68">                    goose.setDamage(goose.getDamage() + damageBuff);</span>
+                    break;
+            }
+<span class="fc" id="L71">        }</span>
+<span class="fc" id="L72">    }</span>
+
+    @Override
+    protected void endEvent() {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (Goose goose : geese){</span>
+<span class="fc bfc" id="L77" title="All 4 branches covered.">            switch (goose.getLabel()){</span>
+                case &quot;buffGoose&quot;:
+<span class="fc" id="L79">                    goose.setLabel(&quot;goose&quot;);</span>
+<span class="fc" id="L80">                    goose.setTextures(gooseTex, gooseFlipped);</span>
+<span class="fc" id="L81">                    goose.setDamage(goose.getDamage() - damageBuff);</span>
+<span class="fc" id="L82">                    break;</span>
+                case &quot;buffGosling&quot;:
+<span class="fc" id="L84">                    goose.setLabel(&quot;gosling&quot;);</span>
+<span class="fc" id="L85">                    goose.setTextures(gosling, goslingFlipped);</span>
+<span class="fc" id="L86">                    goose.setDamage(goose.getDamage() - damageBuff);</span>
+<span class="fc" id="L87">                    break;</span>
+                case &quot;longestboi&quot;:
+<span class="fc" id="L89">                    goose.setLabel(&quot;longboi&quot;);</span>
+<span class="fc" id="L90">                    goose.setTextures(longboi, longboiFlipped);</span>
+<span class="fc" id="L91">                    goose.setDamage(goose.getDamage() - damageBuff);</span>
+                    break;
+            }
+<span class="fc" id="L94">        }</span>
+<span class="fc" id="L95">    }</span>
+
+    public void dispose(){
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (frenzyGoose == null) return;</span>
+<span class="fc" id="L99">        frenzyGosling.dispose();</span>
+<span class="fc" id="L100">        frenzyGoslingFlipped.dispose();</span>
+<span class="fc" id="L101">        frenzyGoose.dispose();</span>
+<span class="fc" id="L102">        frenzyGooseFlipped.dispose();</span>
+<span class="fc" id="L103">        frenzyLongboi.dispose();</span>
+<span class="fc" id="L104">        frenzyLongboiFlipped.dispose();</span>
+<span class="fc" id="L105">        gooseTex.dispose();</span>
+<span class="fc" id="L106">        gooseFlipped.dispose();</span>
+<span class="fc" id="L107">        gosling.dispose();</span>
+<span class="fc" id="L108">        goslingFlipped.dispose();</span>
+<span class="fc" id="L109">        longboi.dispose();</span>
+<span class="fc" id="L110">        longboiFlipped.dispose();</span>
+<span class="fc" id="L111">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

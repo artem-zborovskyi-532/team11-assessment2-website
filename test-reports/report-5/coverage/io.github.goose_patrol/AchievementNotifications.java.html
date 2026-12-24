@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AchievementNotifications.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">AchievementNotifications.java</span></div><h1>AchievementNotifications.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.Array;
+
+/**
+ * Shows a notification with the icon and title of each achievement as it is earned,
+ * stacked upwards from the bottom right corner of the HUD. Each notification disappears after 4 seconds.
+ */
+public class AchievementNotifications {
+
+    public static final float DISPLAY_TIME = 4f;
+    private static final float ICON_SIZE = 40f;
+    private static final float PADDING = 15f;
+    private static final float SPACING = 10f;
+    private static final String PREFIX = &quot;Achievement unlocked: &quot;;
+
+    private final BitmapFont font;
+    private final AchievementIcons icons;
+<span class="fc" id="L25">    private final GlyphLayout layout = new GlyphLayout();</span>
+<span class="fc" id="L26">    private final Array&lt;Achievement&gt; shown = new Array&lt;&gt;();</span>
+<span class="fc" id="L27">    private final Array&lt;Float&gt; ages = new Array&lt;&gt;();</span>
+
+<span class="fc" id="L29">    public AchievementNotifications(BitmapFont font, AchievementIcons icons) {</span>
+<span class="fc" id="L30">        this.font = font;</span>
+<span class="fc" id="L31">        this.icons = icons;</span>
+<span class="fc" id="L32">    }</span>
+
+    public void show(Achievement achievement) {
+<span class="fc" id="L35">        shown.add(achievement);</span>
+<span class="fc" id="L36">        ages.add(0f);</span>
+<span class="fc" id="L37">    }</span>
+
+    public void update(float delta) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int i = ages.size - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L41">            float age = ages.get(i) + delta;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (age &gt;= DISPLAY_TIME) {</span>
+<span class="fc" id="L43">                ages.removeIndex(i);</span>
+<span class="fc" id="L44">                shown.removeIndex(i);</span>
+            } else {
+<span class="fc" id="L46">                ages.set(i, age);</span>
+            }
+        }
+<span class="fc" id="L49">    }</span>
+
+    public Array&lt;Achievement&gt; getShown() {
+<span class="fc" id="L52">        return shown;</span>
+    }
+
+    public static String text(Achievement achievement) {
+<span class="fc" id="L56">        return PREFIX + achievement.getTitle();</span>
+    }
+
+    public void clear() {
+<span class="fc" id="L60">        shown.clear();</span>
+<span class="fc" id="L61">        ages.clear();</span>
+<span class="fc" id="L62">    }</span>
+
+    private float boxWidth(Achievement achievement) {
+<span class="fc" id="L65">        layout.setText(font, text(achievement));</span>
+<span class="fc" id="L66">        return ICON_SIZE + PADDING * 3 + layout.width;</span>
+    }
+
+    public void drawBoxes(ShapeRenderer shapeRenderer, Color colour, float right, float bottom) {
+<span class="fc" id="L70">        float y = bottom;</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (Achievement achievement : shown) {</span>
+<span class="fc" id="L72">            float width = boxWidth(achievement);</span>
+<span class="fc" id="L73">            shapeRenderer.setColor(colour);</span>
+<span class="fc" id="L74">            shapeRenderer.rect(right - width, y, width, ICON_SIZE + PADDING);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (icons.get(achievement) == null) {</span>
+<span class="fc" id="L76">                shapeRenderer.setColor(achievement.getPlaceholderColour());</span>
+<span class="fc" id="L77">                shapeRenderer.rect(right - width + PADDING, y + PADDING / 2f, ICON_SIZE, ICON_SIZE);</span>
+            }
+<span class="fc" id="L79">            y += ICON_SIZE + PADDING + SPACING;</span>
+<span class="fc" id="L80">        }</span>
+<span class="fc" id="L81">    }</span>
+
+    public void drawText(Batch batch, float right, float bottom) {
+<span class="fc" id="L84">        float y = bottom;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (Achievement achievement : shown) {</span>
+<span class="fc" id="L86">            float width = boxWidth(achievement);</span>
+<span class="fc" id="L87">            Texture icon = icons.get(achievement);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (icon != null) batch.draw(icon, right - width + PADDING, y + PADDING / 2f, ICON_SIZE, ICON_SIZE);</span>
+<span class="fc" id="L89">            layout.setText(font, text(achievement));</span>
+<span class="fc" id="L90">            font.draw(batch, layout, right - width + ICON_SIZE + PADDING * 2,</span>
+                    y + (ICON_SIZE + PADDING + layout.height) / 2f);
+<span class="fc" id="L92">            y += ICON_SIZE + PADDING + SPACING;</span>
+<span class="fc" id="L93">        }</span>
+<span class="fc" id="L94">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -28,7 +28,7 @@ class EntityTest {
     @BeforeEach
     void setUp() {
         texture = mock(Texture.class);
-        e = new TestEntity(0, 0, 20, 10, texture, 0.5f); // centre (10,5), radius 10
+        e = new TestEntity(0, 0, 20, 10, texture, 0.5f);
     }
 
     @Test
@@ -54,8 +54,8 @@ class EntityTest {
     @Tag("FR_COLLISION_COUNT")
     @DisplayName("FR_COLLISION_COUNT: overlapping entities are detected")
     void overlappingEntitiesDetected() {
-        TestEntity a = new TestEntity(0, 0, 10, 10, texture, 0.5f); // centre (5,5) r5
-        TestEntity b = new TestEntity(8, 0, 10, 10, texture, 0.5f); // centre (13,5) r5
+        TestEntity a = new TestEntity(0, 0, 10, 10, texture, 0.5f);
+        TestEntity b = new TestEntity(8, 0, 10, 10, texture, 0.5f);
         assertTrue(a.overlaps(b));
         assertTrue(b.overlaps(a));
     }
@@ -73,8 +73,8 @@ class EntityTest {
     @Tag("FR_COLLISION_COUNT")
     @DisplayName("FR_COLLISION_COUNT: entities exactly touching do not count as overlapping")
     void touchingEntitiesDoNotOverlap() {
-        TestEntity a = new TestEntity(0, 0, 10, 10, texture, 0.5f); // centre (5,5) r5
-        TestEntity b = new TestEntity(10, 0, 10, 10, texture, 0.5f); // centre (15,5) r5
+        TestEntity a = new TestEntity(0, 0, 10, 10, texture, 0.5f);
+        TestEntity b = new TestEntity(10, 0, 10, 10, texture, 0.5f);
         assertFalse(a.overlaps(b));
     }
 

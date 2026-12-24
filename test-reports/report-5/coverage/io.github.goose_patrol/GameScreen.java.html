@@ -1,0 +1,826 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">GameScreen.java</span></div><h1>GameScreen.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.prefs.InvalidPreferencesFormatException;
+
+/**
+ * Main game screen that appears after the controls screen.
+ */
+public class GameScreen extends ScreenAdapter {
+
+    // Constants
+    public static final float SCREEN_WIDTH = 1162f;       // width of background
+    public static final float SCREEN_HEIGHT = 650f;       // height of background
+<span class="fc" id="L34">    private final float LONG_BOI_SCALE = 0.7f;            // scale of longboi</span>
+<span class="fc" id="L35">    private final float PLAYER_SCALE = 0.5f;              // scale of player</span>
+<span class="fc" id="L36">    private final float SEED_SCALE = 0.15f;               // scale of seed projectile</span>
+<span class="fc" id="L37">    private final float GOOSE_SCALE = 0.4f;               // scale of goose texture</span>
+<span class="fc" id="L38">    private final float HEALTH_BAR_WIDTH = 500f;          // width of player health-bar</span>
+<span class="fc" id="L39">    private final float HEALTH_BAR_HEIGHT = 30f;          // height of player health-bar</span>
+<span class="fc" id="L40">    private final float GRACE = 5;                        // time before geese can spawn</span>
+<span class="fc" id="L41">    private final float SPAWN_PERIOD = 4f;                // how long between each goose spawning</span>
+<span class="fc" id="L42">    private final float MAX_GOOSE_CLUSTER = 2f;           // max number of geese that can spawn at once</span>
+<span class="fc" id="L43">    private final int MAX_GEESE = 50;                     // maximum number of geese that can be instantiated at once</span>
+<span class="fc" id="L44">    private final int GOOSE_POINTS = 10;</span>
+<span class="fc" id="L45">    private final int LONG_BOI_POINTS = 50;</span>
+<span class="fc" id="L46">    private final float PLAYER_HITBOX_SCALE = 0.2f;       // hitbox scalers - does not affect size on screen</span>
+<span class="fc" id="L47">    private final float GOOSE_HITBOX_SCALE = 0.3f;        // ^^^^^^^^^^</span>
+<span class="fc" id="L48">    private final float LONG_BOI_HITBOX_SCALE = 0.55f;    // ^^^^^^^^^^</span>
+<span class="fc" id="L49">    private final float SEED_HITBOX_SCALE = 0.2f;         // ^^^^^^^^^^</span>
+<span class="fc" id="L50">    private final float SHIELD_COOLDOWN = 9f;             // in seconds</span>
+<span class="fc" id="L51">    private final float PREMIUM_SEED_COOLDOWN = 9f;       // ^^^^^^^^^^</span>
+<span class="fc" id="L52">    private final float HEAL_COOLDOWN = 15f;              // ^^^^^^^^^^</span>
+<span class="fc" id="L53">    private final float SEED_SHOOT_COOLDOWN = 0.2f;       // ^^^^^^^^^^</span>
+<span class="fc" id="L54">    private final float SEED_TRAVEL_DISTANCE = 200f;      // the distance the seed can travel from the player before being removed</span>
+<span class="fc" id="L55">    private final float LONG_BOI_SPEED = 112f;            // longboi's speed</span>
+<span class="fc" id="L56">    private final float LONG_BOI_DAMAGE = 2f;             // ^^ damage</span>
+<span class="fc" id="L57">    private final float LONG_BOI_MAX_HP = 20f;            // ^^ max fullness</span>
+<span class="fc" id="L58">    private final float LONG_BOI_SPAWN_INTERVAL = 25f;    // once statue broken, how frequently longboi's are spawned</span>
+<span class="fc" id="L59">    private final float ITEM_SPAWN_TIME = 25f;            // The time the game should wait to spawn the next Item</span>
+
+    // Breakables constants
+<span class="fc" id="L62">    private final float STATUE_X = SCREEN_WIDTH/3f;       // Y co-ordinate for the statue</span>
+<span class="fc" id="L63">    private final float STATUE_Y = SCREEN_HEIGHT/4f;      // X co-ordinate for the statue</span>
+<span class="fc" id="L64">    private final float STATUE_SCALE = 0.4f;              // scale of statue</span>
+<span class="fc" id="L65">    private final float STATUE_HITBOX_SCALE = 0.5f;       // ^^^^^^^^^^</span>
+
+<span class="fc" id="L67">    private final float NEST_X = SCREEN_WIDTH*0.8f;       // Y co-ordinate for the goose nest</span>
+<span class="fc" id="L68">    private final float NEST_Y = SCREEN_HEIGHT*0.2f;      // X co-ordinate for the goose nest</span>
+<span class="fc" id="L69">    private final float NEST_SCALE = 1.4f;                // scale of nest</span>
+<span class="fc" id="L70">    private final float NEST_HITBOX_SCALE = 0.5f;         // ^^^^^^^^^^</span>
+
+<span class="fc" id="L72">    private final float BERRY_X = SCREEN_WIDTH*0.9f;      // Y co-ordinate for the pile of berries</span>
+<span class="fc" id="L73">    private final float BERRY_Y = SCREEN_HEIGHT*0.7f;     // X co-ordinate for the pile of berries</span>
+<span class="fc" id="L74">    private final float BERRY_SCALE = 1.6f;               // scale of pile of berries</span>
+<span class="fc" id="L75">    private final float BERRY_HITBOX_SCALE = 0.5f;        // ^^^^^^^^^^</span>
+
+<span class="fc" id="L77">    private final float FLAKE_X = SCREEN_WIDTH*0.1f;      // Y co-ordinate for the snowflake</span>
+<span class="fc" id="L78">    private final float FLAKE_Y = SCREEN_HEIGHT*0.6f;     // X co-ordinate for the snowflake</span>
+<span class="fc" id="L79">    private final float FLAKE_SCALE = 1.4f;               // scale of snowflake</span>
+<span class="fc" id="L80">    private final float FLAKE_HITBOX_SCALE = 0.5f;        // ^^^^^^^^^^</span>
+
+<span class="fc" id="L82">    private final float HORN_X = SCREEN_WIDTH*0.3f;      // Y co-ordinate for the snowflake</span>
+<span class="fc" id="L83">    private final float HORN_Y = SCREEN_HEIGHT*0.1f;     // X co-ordinate for the snowflake</span>
+<span class="fc" id="L84">    private final float HORN_SCALE = 1f;               // scale of snowflake</span>
+<span class="fc" id="L85">    private final float HORN_HITBOX_SCALE = 0.5f;        // ^^^^^^^^^^</span>
+
+    // - Event constants
+<span class="fc" id="L88">    private final float MIGRATION_COOLDOWN = 60f;         // time between geese migrations in seconds</span>
+<span class="fc" id="L89">    private final float MIGRATION_DURATION = 30f;         // length of geese migration barrages</span>
+<span class="fc" id="L90">    private final float GOSLINGS_COOLDOWN = 50f;          // time between gosling swarm in seconds</span>
+<span class="fc" id="L91">    private final float GOSLINGS_DURATION = 10f;          // length of time that the gosling swarm can spawn</span>
+<span class="fc" id="L92">    private final int GOSLINGS_POINTS = 4;</span>
+<span class="fc" id="L93">    private final float GOSLING_HITBOX_SCALE = 0.1f;      // Scale of goslings hitbox</span>
+<span class="fc" id="L94">    private final float GOSLING_SCALE = 0.06f;            // Scale of gosling texture</span>
+<span class="fc" id="L95">    private final float GOSLING_SPEED = 140f;             // Speed of goslings (make faster than geese)</span>
+<span class="fc" id="L96">    private final float GOSLING_FULLNESS = 4f;            // Maximum fullness (health) of the goslings</span>
+<span class="fc" id="L97">    private final float MIGRATION_SPAWN_INTERVAL = 2f;    // how long between each goose spawning (in a single migration)</span>
+<span class="fc" id="L98">    private final float FRENZY_COOLDOWN = 80f;            // cooldown of the frenzy event</span>
+<span class="fc" id="L99">    private final float FRENZY_DURATION = 20f;            // duration of the frenzy event</span>
+<span class="fc" id="L100">    private final float FRENZY_BUFF_INTERVAL = 1f;        // how often new geese are updated with the frenzy damage buff</span>
+<span class="fc" id="L101">    private final float FRENZY_DAMAGE_BUFF = 2f;</span>
+
+<span class="fc" id="L103">    private final float HONK_COOLDOWN = 120f;            // honk only triggers once</span>
+<span class="fc" id="L104">    private final float HONK_DURATION = 15f;            // duration of the honk event</span>
+<span class="fc" id="L105">    private final float HONK_BUFF_INTERVAL = 0.2f;        // how often new geese are stunned during honk</span>
+
+
+    //UI Constants
+<span class="fc" id="L109">    private final float ITEM_ICON_HEIGHT = 100f;          // height of items on the UI - texture stretches to fit</span>
+<span class="fc" id="L110">    private final float ITEM_ICON_WIDTH = 100f;           // width of items on the UI</span>
+<span class="fc" id="L111">    private final float BUTTON_MARGIN = 15f;              // gap between buttons and screen</span>
+<span class="fc" id="L112">    private final float BUTTON_PADDING = 15f;             // space between edge of button and thing on the button</span>
+<span class="fc" id="L113">    private final String[] MIGRATION_ANNOUNCEMENT = {&quot;The geese are migrating! Look out!&quot;,</span>
+            &quot;Flying geese dive straight at you. Seeds can't stop them, so dodge!&quot;};
+<span class="fc" id="L115">    private final String[] GOSLINGS_ANNOUNCEMENT = {&quot;Watch out! There's a shoal of goslings!&quot;,</span>
+            &quot;Large groups of fast goslings replace the geese. Each one hits for less.&quot;};
+<span class="fc" id="L117">    private final String[] FRENZY_ANNOUNCEMENT = {&quot;FRENZY!!! The Geese are hungry!&quot;,</span>
+            &quot;Every goose and gosling deals extra damage until the frenzy ends.&quot;};
+<span class="fc" id="L119">    private final String[] HONK_ANNOUNCEMENT = {&quot;You can honk too! The Geese are stunned!&quot;,</span>
+            &quot;The geese are stunned for 15 seconds.&quot;};
+<span class="fc" id="L121">    private final int UI_FONT_SIZE = 50;                  // size of UI font</span>
+<span class="fc" id="L122">    private final int OVERLAY_FONT_SIZE = 50;             // size of overlay font</span>
+<span class="fc" id="L123">    private final int TIMER_FONT_SIZE = 100;              // size of timer font</span>
+<span class="fc" id="L124">    private final int STATS_FONT_SIZE = 24;</span>
+<span class="fc" id="L125">    private final int EVENT_FONT_SIZE = 60;               // size of event warning font</span>
+<span class="fc" id="L126">    private final Color UI_FONT_COLOR = Color.WHITE;      // color of UI font</span>
+<span class="fc" id="L127">    private final Color TIMER_FONT_COLOR = Color.WHITE;   // color of timer font</span>
+<span class="fc" id="L128">    private final Color UI_BOX_COLOR = new Color(0f, 0f, 0f, 0.6f);</span>
+<span class="fc" id="L129">    private final Color OVERLAY_FONT_COLOR = Color.WHITE; // color of overlay font</span>
+<span class="fc" id="L130">    private final Color EVENT_FONT_COLOR = Color.RED;     // color of event warnings</span>
+
+    //Assets
+<span class="fc" id="L133">    private final Texture playerTexture = new Texture(&quot;Student_Forward.png&quot;);</span>
+<span class="fc" id="L134">    private final Texture background = new Texture(&quot;Campus_Background.png&quot;);</span>
+<span class="fc" id="L135">    private final Texture seedTexture = new Texture(&quot;SEED.png&quot;);</span>
+        //Assets - Enemy
+<span class="fc" id="L137">    private final Texture gooseTexture = new Texture(&quot;Goose.png&quot;);</span>
+<span class="fc" id="L138">    private final Texture flippedGooseTexture = new Texture(&quot;flipped_Goose.png&quot;);</span>
+<span class="fc" id="L139">    private final Texture goslingTexture = new Texture(&quot;gosling.png&quot;);</span>
+<span class="fc" id="L140">    private final Texture flippedGoslingTexture = new Texture(&quot;gosling_flipped.png&quot;);</span>
+<span class="fc" id="L141">    private final Texture longBoiTexture = new Texture(&quot;Long_Boi.png&quot;);</span>
+<span class="fc" id="L142">    private final Texture flippedLonboiTexture = new Texture(&quot;flipped_Long_Boi.png&quot;);</span>
+        //Assets - Ground Item
+<span class="fc" id="L144">    private final Texture healthKitTexture = new Texture(&quot;HealthKit.png&quot;);</span>
+<span class="fc" id="L145">    private final Texture SpeedTexture = new Texture(&quot;Speed.png&quot;);</span>
+<span class="fc" id="L146">    private final Texture reviveTexture = new Texture(&quot;Revive.png&quot;);</span>
+<span class="fc" id="L147">    private final Texture bonusSpeedTexture = new Texture(&quot;BonusSpeed.png&quot;);</span>
+<span class="fc" id="L148">    private final Texture bonusDmgTexture = new Texture(&quot;BonusDmg.png&quot;);</span>
+        //Assets - Inventory Item
+<span class="fc" id="L150">    private final Texture healTexture = new Texture(&quot;Heal.png&quot;);</span>
+<span class="fc" id="L151">    private final Texture shieldTexture = new Texture(&quot;Shield.png&quot;);</span>
+<span class="fc" id="L152">    private final Texture premiumSeedsItemTexture = new Texture(&quot;PremiumSeeds.png&quot;);</span>
+<span class="fc" id="L153">    private final Texture MultiShotTexture = new Texture(&quot;Multishot.png&quot;);</span>
+        //Assets - Breakable
+<span class="fc" id="L155">    private final Texture statueTexture = new Texture(&quot;LONG_BOI_STATUE.png&quot;);</span>
+<span class="fc" id="L156">    private final Texture brokenStatue = new Texture(&quot;Broken_Statue.png&quot;);</span>
+<span class="fc" id="L157">    private final Texture berryTexture = new Texture(&quot;berries.png&quot;);</span>
+<span class="fc" id="L158">    private final Texture smashedBerryTexture = new Texture(&quot;berries_smush.png&quot;);</span>
+<span class="fc" id="L159">    private final Texture flakeTexture = new Texture(&quot;Snowflake.png&quot;);</span>
+<span class="fc" id="L160">    private final Texture coldThermoTexture = new Texture(&quot;Thermometer.png&quot;);</span>
+<span class="fc" id="L161">    private final Texture nestTexture = new Texture(&quot;Nest.png&quot;);</span>
+<span class="fc" id="L162">    private final Texture nestEmptyTexture = new Texture(&quot;Nest_Empty.png&quot;);</span>
+<span class="fc" id="L163">    private final Texture hornTexture = new Texture(&quot;horn.png&quot;);</span>
+<span class="fc" id="L164">    private final Texture hornHonkingTexture = new Texture(&quot;horn_honk.png&quot;);</span>
+
+
+
+    // Objects
+    private final MainGame game;
+<span class="fc" id="L170">    private final Preferences leaderboard = Gdx.app.getPreferences(&quot;Leaderboard&quot;);</span>
+<span class="fc" id="L171">    private final Preferences achievementPrefs = Gdx.app.getPreferences(AchievementStore.PREFERENCES);</span>
+<span class="fc" id="L172">    public final Player player = new Player(SCREEN_WIDTH/2, SCREEN_HEIGHT/2, playerTexture.getWidth() * PLAYER_SCALE, playerTexture.getHeight() * PLAYER_SCALE, playerTexture,  PLAYER_HITBOX_SCALE);</span>
+    private final AchievementTracker achievements;
+        // Objects - UI
+<span class="fc" id="L175">    private final AchievementIcons achievementIcons = new AchievementIcons();</span>
+    private final AchievementNotifications achievementNotifications;
+    private final ScoreNotifications scoreNotifications;
+    private final Batch batch;
+<span class="fc" id="L179">    private final ShapeRenderer shapeRenderer = new ShapeRenderer();</span>
+    private final BitmapFont timerFont;
+    private final BitmapFont UIFont;       // black text for the pause button
+    private final BitmapFont overlayFont;     // white text for the pause overlay
+    private final BitmapFont statsFont;
+    private final BitmapFont eventFont;     // red text for the event warnings
+<span class="fc" id="L185">    private final Vector2 mouseScreenPosition = new Vector2();</span>
+<span class="fc" id="L186">    private final OrthographicCamera camera = new OrthographicCamera();</span>
+<span class="fc" id="L187">    private final Viewport gameView = new FitViewport(SCREEN_WIDTH/3, SCREEN_HEIGHT/3, camera);  // viewport locked on the player</span>
+<span class="fc" id="L188">    private final GlyphLayout layout = new GlyphLayout();     // used to help with text formatting on screen</span>
+<span class="fc" id="L189">    private final GameCounter counter = new GameCounter();</span>
+    private final StatsPanel statsPanel;
+        // Objects - Collections
+<span class="fc" id="L192">    public static Array&lt;Goose&gt; geese = new Array&lt;&gt;();</span>
+<span class="fc" id="L193">    public static Array&lt;GooseProjectile&gt; migratingGeese = new Array&lt;&gt;();</span>
+<span class="fc" id="L194">    public static Array&lt;PickUpItem&gt; floorItems = new Array&lt;&gt;();</span>
+<span class="fc" id="L195">    public static Array&lt;Item&gt; inventory = new Array&lt;&gt;(5);</span>
+<span class="fc" id="L196">    public static Array&lt;SeedProjectile&gt; seeds = new Array&lt;&gt;();</span>
+        // Objects - Inventory Items
+<span class="fc" id="L198">    private float ItemCount = 0;</span>
+<span class="fc" id="L199">    public final ShieldItem shield = new ShieldItem(shieldTexture, BUTTON_MARGIN + BUTTON_PADDING/2f, BUTTON_MARGIN + BUTTON_PADDING/2f, ITEM_ICON_WIDTH, ITEM_ICON_HEIGHT, SHIELD_COOLDOWN, player, counter);</span>
+<span class="fc" id="L200">    public final PremiumSeedsItem premiumSeeds = new PremiumSeedsItem(premiumSeedsItemTexture, (ITEM_ICON_WIDTH*++ItemCount + BUTTON_PADDING + BUTTON_PADDING/2f + BUTTON_MARGIN), BUTTON_MARGIN + BUTTON_PADDING/2f, ITEM_ICON_WIDTH, ITEM_ICON_HEIGHT, PREMIUM_SEED_COOLDOWN, player, counter);</span>
+<span class="fc" id="L201">    public final HealItem heal = new HealItem(healTexture, (ITEM_ICON_WIDTH*++ItemCount + BUTTON_PADDING + BUTTON_PADDING/2f + BUTTON_MARGIN), BUTTON_MARGIN + BUTTON_PADDING/2f, ITEM_ICON_WIDTH, ITEM_ICON_HEIGHT, HEAL_COOLDOWN, player, counter);</span>
+<span class="fc" id="L202">    public final MultiShotItem MultiShot = new MultiShotItem(MultiShotTexture, (ITEM_ICON_WIDTH*++ItemCount + BUTTON_PADDING + BUTTON_PADDING/2f + BUTTON_MARGIN), BUTTON_MARGIN + BUTTON_PADDING/2f, ITEM_ICON_WIDTH, ITEM_ICON_HEIGHT, HEAL_COOLDOWN, player, counter);</span>
+<span class="fc" id="L203">    public final SpeedBoostItem SpeedBoost = new SpeedBoostItem(SpeedTexture, (ITEM_ICON_WIDTH*++ItemCount + BUTTON_PADDING + BUTTON_PADDING/2f + BUTTON_MARGIN), BUTTON_MARGIN + BUTTON_PADDING/2f, ITEM_ICON_WIDTH, ITEM_ICON_HEIGHT, HEAL_COOLDOWN, player, counter);</span>
+        // Objects - Breakables
+<span class="fc" id="L205">    public final Statue statue = new Statue(STATUE_X, STATUE_Y, statueTexture.getWidth()*STATUE_SCALE, statueTexture.getHeight()*STATUE_SCALE, statueTexture, brokenStatue, STATUE_HITBOX_SCALE, counter);</span>
+<span class="fc" id="L206">    public final Statue nest = new Statue(NEST_X, NEST_Y, nestTexture.getWidth()*NEST_SCALE, nestTexture.getHeight()*NEST_SCALE, nestTexture, nestEmptyTexture, NEST_HITBOX_SCALE, counter);</span>
+<span class="fc" id="L207">    public final Statue berries = new Statue(BERRY_X, BERRY_Y, berryTexture.getWidth()*BERRY_SCALE, berryTexture.getHeight()*BERRY_SCALE, berryTexture, smashedBerryTexture, BERRY_HITBOX_SCALE, counter);</span>
+<span class="fc" id="L208">    public final Statue snowflake = new Statue(FLAKE_X, FLAKE_Y, flakeTexture.getWidth()*FLAKE_SCALE, flakeTexture.getHeight()*FLAKE_SCALE, flakeTexture, coldThermoTexture, FLAKE_HITBOX_SCALE, counter);</span>
+<span class="fc" id="L209">    public final Statue horn = new Statue(HORN_X, HORN_Y, hornTexture.getWidth()*HORN_SCALE, hornTexture.getHeight()*HORN_SCALE, hornTexture, hornHonkingTexture, HORN_HITBOX_SCALE, counter);</span>
+        // Objects - Events
+<span class="fc" id="L211">    public final MigrationEvent migration = new MigrationEvent(player, migratingGeese, MIGRATION_COOLDOWN, MIGRATION_DURATION, MIGRATION_SPAWN_INTERVAL);</span>
+<span class="fc" id="L212">    public final GoslingEvent goslings = new GoslingEvent(GOSLINGS_COOLDOWN, GOSLINGS_DURATION);</span>
+<span class="fc" id="L213">    public final FrenzyEvent frenzy = new FrenzyEvent(FRENZY_COOLDOWN, FRENZY_DURATION, FRENZY_BUFF_INTERVAL, FRENZY_DAMAGE_BUFF, geese);</span>
+<span class="fc" id="L214">    public final HonkEvent honk = new HonkEvent(HONK_COOLDOWN, HONK_DURATION, HONK_BUFF_INTERVAL, horn, geese);</span>
+
+    // Values
+    float XCentre;       // middle of viewport for ease of UI drawing
+    float YCentre;
+<span class="fc" id="L219">    private float seedCooldownLeft = 0;</span>
+    private float sinceLastLongboi;
+    private boolean SpawnedRevive;
+
+    // Time keeping
+    // time is now counted with delta so it stops while the game is paused - might be some issues with keeping time on less powerful machines
+    private float playTime;                   // seconds of un-paused play so far
+    public long elapsed_T;                    // whole seconds of play so far
+    private float spawnTimer;                 // time since last goose spawned
+<span class="fc" id="L228">    private float timeLeft = GameRules.MAX_TIME;        // time left until the game ends</span>
+    private String timerStr;                  // string format for timeLeft
+    private float timeSinceItemSpawn;          //Time since last Item has spawned
+
+    // States
+<span class="fc" id="L233">    private boolean paused = true;            // true while paused - game now starts paused</span>
+    private boolean gameOver;
+    private boolean won;
+
+
+<span class="fc" id="L238">    public GameScreen(MainGame game) {</span>
+<span class="fc" id="L239">        this.game = game;</span>
+<span class="fc" id="L240">        batch = game.getBatch();</span>
+<span class="fc" id="L241">        timerFont = GooseUtil.getFont(TIMER_FONT_COLOR, TIMER_FONT_SIZE);</span>
+<span class="fc" id="L242">        UIFont = GooseUtil.getFont(UI_FONT_COLOR, UI_FONT_SIZE);</span>
+<span class="fc" id="L243">        overlayFont = GooseUtil.getFont(OVERLAY_FONT_COLOR, OVERLAY_FONT_SIZE);</span>
+<span class="fc" id="L244">        eventFont = GooseUtil.getFont(EVENT_FONT_COLOR, EVENT_FONT_SIZE);</span>
+<span class="fc" id="L245">        statsFont = GooseUtil.getFont(UI_FONT_COLOR, STATS_FONT_SIZE);</span>
+<span class="fc" id="L246">        statsPanel = new StatsPanel(statsFont);</span>
+<span class="fc" id="L247">        scoreNotifications = new ScoreNotifications(statsFont);</span>
+<span class="fc" id="L248">        achievements = AchievementStore.load(achievementPrefs, game.getPlayer());</span>
+<span class="fc" id="L249">        achievementNotifications = new AchievementNotifications(statsFont, achievementIcons);</span>
+<span class="fc" id="L250">        player.setAchievements(achievements);</span>
+<span class="fc" id="L251">        shield.setScoring(scoreNotifications);</span>
+<span class="fc" id="L252">        premiumSeeds.setScoring(scoreNotifications);</span>
+<span class="fc" id="L253">        heal.setScoring(scoreNotifications);</span>
+<span class="fc" id="L254">        MultiShot.setScoring(scoreNotifications);</span>
+<span class="fc" id="L255">        SpeedBoost.setScoring(scoreNotifications);</span>
+<span class="fc" id="L256">        player.setCounter(counter);</span>
+<span class="fc" id="L257">    }</span>
+
+    // checks that statue is broken and then spawns longboi's on an interval
+    public void longboiSpawner() {
+<span class="fc bfc" id="L261" title="All 4 branches covered.">        if(statue.isBroken() &amp;&amp; sinceLastLongboi &lt;= 0) {</span>
+<span class="fc" id="L262">            sinceLastLongboi = LONG_BOI_SPAWN_INTERVAL;</span>
+<span class="fc" id="L263">            Goose longBoi = new Goose(STATUE_X, STATUE_Y,</span>
+<span class="fc" id="L264">                    longBoiTexture.getWidth()*LONG_BOI_SCALE, longBoiTexture.getHeight()*LONG_BOI_SCALE,</span>
+                    longBoiTexture, flippedLonboiTexture, player,  LONG_BOI_HITBOX_SCALE, LONG_BOI_POINTS);
+<span class="fc" id="L266">            longBoi.setDamage(LONG_BOI_DAMAGE);</span>
+<span class="fc" id="L267">            longBoi.setSpeed(LONG_BOI_SPEED);</span>
+<span class="fc" id="L268">            longBoi.setMaxFullness(LONG_BOI_MAX_HP);</span>
+<span class="fc" id="L269">            longBoi.setLabel(&quot;longboi&quot;);</span>
+<span class="fc" id="L270">            geese.add(longBoi);</span>
+        }
+<span class="fc" id="L272">    }</span>
+
+    @Override
+    public void resize(int width, int height) {
+<span class="pc bpc" id="L276" title="2 of 4 branches missed.">        if(width &lt;= 0 || height &lt;= 0){</span>
+<span class="nc" id="L277">            return;</span>
+        }
+<span class="fc" id="L279">        gameView.update(width, height, false);</span>
+<span class="fc" id="L280">    }</span>
+
+    /**
+     * Called when the game first opens, and when the player comes back to the win or lose screen,
+     * which is left as it was
+     */
+    @Override
+    public void show() {
+<span class="fc bfc" id="L288" title="All 2 branches covered.">        if (gameOver) return;</span>
+<span class="fc" id="L289">        counter.reset();</span>
+<span class="fc" id="L290">        game.resetScore();</span>
+<span class="fc" id="L291">        statsPanel.clear();</span>
+<span class="fc" id="L292">        scoreNotifications.clear();</span>
+<span class="fc" id="L293">        achievements.startGame();</span>
+<span class="fc" id="L294">        achievementNotifications.clear();</span>
+<span class="fc" id="L295">        PickUpItem.resetPossibleItems();</span>
+<span class="fc" id="L296">        sinceLastLongboi = 0f;</span>
+<span class="fc" id="L297">        player.reset(SCREEN_WIDTH/2f, SCREEN_HEIGHT/2f);</span>
+<span class="fc" id="L298">        geese.clear();</span>
+<span class="fc" id="L299">        migratingGeese.clear();</span>
+<span class="fc" id="L300">        floorItems.clear();</span>
+<span class="fc" id="L301">        seeds.clear();</span>
+<span class="fc" id="L302">        inventory.clear();</span>
+<span class="fc" id="L303">        inventory.add(shield);</span>
+<span class="fc" id="L304">        inventory.add(premiumSeeds);</span>
+<span class="fc" id="L305">        inventory.add(heal);</span>
+<span class="fc" id="L306">        inventory.add(MultiShot);</span>
+<span class="fc" id="L307">        inventory.add(SpeedBoost);</span>
+<span class="fc" id="L308">        migration.clearCooldown();</span>
+<span class="fc" id="L309">        frenzy.clearCooldown();</span>
+<span class="fc" id="L310">        goslings.clearCooldown();</span>
+<span class="fc" id="L311">        honk.clearCooldown();</span>
+
+
+<span class="fc" id="L314">    }</span>
+
+    /**
+     * Called when window minimized
+     */
+    @Override
+    public void pause() {
+<span class="fc" id="L321">        paused = true;</span>
+<span class="fc" id="L322">    }</span>
+
+    /**
+     * Called continually while GameScreen is the active screen
+     * @param delta The time in seconds since the last render.
+     */
+    @Override
+    public void render(float delta) {
+<span class="fc" id="L330">        ScreenUtils.clear(Color.BLACK);</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">        if (gameOver) {</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">            if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {</span>
+<span class="fc" id="L333">                game.setScreen(new GameScreen(game));</span>
+<span class="fc" id="L334">                dispose();</span>
+<span class="fc" id="L335">                return;</span>
+<span class="fc bfc" id="L336" title="All 2 branches covered.">            } else if (Gdx.input.isKeyJustPressed(Input.Keys.A)) {</span>
+<span class="fc" id="L337">                game.setScreen(new AchievementScreen(game, this));</span>
+<span class="fc" id="L338">                return;</span>
+<span class="fc bfc" id="L339" title="All 2 branches covered.">            } else if (Gdx.input.isKeyJustPressed(Input.Keys.L)){</span>
+                try {
+<span class="fc" id="L341">                    game.setScreen(new LeaderboardScreen(game, this));</span>
+<span class="nc" id="L342">                } catch (InvalidPreferencesFormatException e) {</span>
+<span class="nc" id="L343">                    throw new RuntimeException(e);</span>
+<span class="fc" id="L344">                }</span>
+<span class="fc" id="L345">                return;</span>
+            }
+        }
+<span class="fc bfc" id="L348" title="All 4 branches covered.">        else if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.Q)) {</span>
+<span class="fc" id="L349">            GamePause();</span>
+        }
+
+<span class="fc bfc" id="L352" title="All 2 branches covered.">        if (GameRules.shouldUpdate(paused, gameOver)) {</span>
+<span class="fc" id="L353">            update(delta);</span>
+        }
+
+        // Clamps the camera position so it stays within the map boundaries
+<span class="fc" id="L357">        float clampedX = com.badlogic.gdx.math.MathUtils.clamp(</span>
+<span class="fc" id="L358">                player.getX() + player.getWidth() / 2f,</span>
+<span class="fc" id="L359">                gameView.getWorldWidth()/2f,</span>
+<span class="fc" id="L360">                SCREEN_WIDTH - gameView.getWorldWidth()/2f);</span>
+<span class="fc" id="L361">        float clampedY = com.badlogic.gdx.math.MathUtils.clamp(</span>
+<span class="fc" id="L362">                player.getY() + player.getHeight() / 2f,</span>
+<span class="fc" id="L363">                gameView.getWorldHeight()/2f,</span>
+<span class="fc" id="L364">                SCREEN_HEIGHT - gameView.getWorldHeight()/2f);</span>
+
+
+<span class="fc" id="L367">        camera.position.set(clampedX, clampedY, 0.0f);</span>
+<span class="fc" id="L368">        camera.update();</span>
+<span class="fc" id="L369">        batch.setProjectionMatrix(gameView.getCamera().combined);</span>
+
+<span class="fc" id="L371">        draw();</span>
+<span class="fc" id="L372">    }</span>
+
+    /**
+     * Does all updating of entities and some logic to go along with updates
+     * @param delta time since last render call
+     */
+    private void update(float delta) {
+        // updating time keeping
+<span class="fc" id="L380">        playTime += delta;</span>
+<span class="fc" id="L381">        elapsed_T = (long) playTime;</span>
+<span class="fc" id="L382">        timeLeft = GameRules.timeLeft(playTime);</span>
+<span class="fc bfc" id="L383" title="All 2 branches covered.">        if (seedCooldownLeft &gt; 0) seedCooldownLeft -= delta;</span>
+<span class="fc bfc" id="L384" title="All 2 branches covered.">        if (sinceLastLongboi &gt; 0) sinceLastLongboi -= delta;</span>
+
+<span class="fc" id="L386">        longboiSpawner(); // checks if longboi should be added to geese</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">        if (snowflake.isBroken()) {</span>
+<span class="fc" id="L388">            migration.tick(delta); // updates migration timer if triggered</span>
+        }
+<span class="fc bfc" id="L390" title="All 2 branches covered.">        if (nest.isBroken()){</span>
+<span class="fc" id="L391">            goslings.tick(delta);  // updates gosling swarm timer if triggered</span>
+        }
+<span class="fc bfc" id="L393" title="All 2 branches covered.">        if (berries.isBroken()){</span>
+<span class="fc" id="L394">            frenzy.tick(delta);    // updates frenzy timer if triggered</span>
+        }
+<span class="fc bfc" id="L396" title="All 2 branches covered.">        if (horn.isBroken()){</span>
+<span class="fc" id="L397">            honk.tick(delta);    // updates  timer if triggered</span>
+        }
+
+<span class="fc" id="L400">        statsPanel.update(delta);</span>
+
+
+<span class="fc bfc" id="L403" title="All 2 branches covered.">        if (timeSinceItemSpawn - delta &lt; 0) {</span>
+<span class="fc" id="L404">            float x = (float) Math.random() * SCREEN_WIDTH;</span>
+<span class="fc" id="L405">            float y = (float) Math.random() * SCREEN_HEIGHT;</span>
+<span class="fc" id="L406">            String chosenItem = PickUpItem.chooseItem();</span>
+<span class="pc bpc" id="L407" title="4 of 5 branches missed.">            Texture texture = switch (chosenItem) {</span>
+<span class="fc" id="L408">                case &quot;Revive&quot; -&gt; reviveTexture;</span>
+<span class="nc" id="L409">                case &quot;BonusSpeed&quot; -&gt; bonusSpeedTexture;</span>
+<span class="nc" id="L410">                case &quot;BonusDmg&quot; -&gt; bonusDmgTexture;</span>
+<span class="nc" id="L411">                case &quot;Heal&quot; -&gt; healTexture;</span>
+<span class="pc" id="L412">                default -&gt; healthKitTexture;</span>
+            };
+<span class="fc" id="L414">            floorItems.add(new PickUpItem(x,y,chosenItem,texture,player));</span>
+<span class="fc" id="L415">            timeSinceItemSpawn = 5;</span>
+<span class="fc" id="L416">        } else {</span>
+<span class="fc" id="L417">            timeSinceItemSpawn -= delta;</span>
+        }
+
+<span class="fc" id="L420">        spawnTimer += delta;</span>
+<span class="fc bfc" id="L421" title="All 2 branches covered.">        if (GameRules.spawnDue(elapsed_T, spawnTimer, geese.size)) {</span>
+<span class="fc" id="L422">            float x = GooseUtil.getEnemySpawnX(player);</span>
+<span class="fc" id="L423">            float y = GooseUtil.getEnemySpawnY(player);</span>
+
+<span class="fc bfc" id="L425" title="All 2 branches covered.">            if (goslings.eventActive()){</span>
+<span class="fc" id="L426">                int number = GameRules.clusterSize(Math.random()) + 8;</span>
+                // spawn goslings
+<span class="fc bfc" id="L428" title="All 2 branches covered.">                for (int i = 0; i &lt; number; i++) {</span>
+<span class="fc" id="L429">                    Goose newGosling = new Goose(x, y, goslingTexture.getWidth()*GOSLING_SCALE, goslingTexture.getHeight()*GOSLING_SCALE,</span>
+                            goslingTexture, flippedGoslingTexture, player, GOSLING_HITBOX_SCALE, GOSLINGS_POINTS);
+<span class="fc" id="L431">                    newGosling.setSpeed(GOSLING_SPEED);</span>
+<span class="fc" id="L432">                    newGosling.setDamage(0.5f);</span>
+<span class="fc" id="L433">                    newGosling.setLabel(&quot;gosling&quot;);</span>
+<span class="fc" id="L434">                    newGosling.setMaxFullness(GOSLING_FULLNESS);</span>
+<span class="fc" id="L435">                    geese.add(newGosling);</span>
+                }
+<span class="fc" id="L437">            } else {</span>
+<span class="fc" id="L438">                int number = GameRules.clusterSize(Math.random());</span>
+                // spawn geese
+<span class="fc bfc" id="L440" title="All 2 branches covered.">                for (int i = 0; i &lt; number; i++) {</span>
+<span class="fc" id="L441">                    geese.add(new Goose(x, y, gooseTexture.getWidth()*GOOSE_SCALE, gooseTexture.getHeight()*GOOSE_SCALE,</span>
+                            gooseTexture, flippedGooseTexture, player, GOOSE_HITBOX_SCALE, GOOSE_POINTS));
+                }
+            }
+<span class="fc" id="L445">            spawnTimer = 0;</span>
+        }
+
+        //update breakables
+<span class="fc bfc" id="L449" title="All 2 branches covered.">        if (!statue.isBroken()) statue.update(delta);</span>
+<span class="fc bfc" id="L450" title="All 2 branches covered.">        if (!nest.isBroken()) nest.update(delta);</span>
+<span class="fc bfc" id="L451" title="All 2 branches covered.">        if (!berries.isBroken()) berries.update(delta);</span>
+<span class="fc bfc" id="L452" title="All 2 branches covered.">        if (!snowflake.isBroken()) snowflake.update(delta);</span>
+<span class="fc bfc" id="L453" title="All 2 branches covered.">        if (!horn.isBroken()) horn.update(delta);</span>
+
+        // iterates through seed projectiles and deletes ones that are far enough away from the player
+<span class="fc bfc" id="L456" title="All 2 branches covered.">        for (int i = 0; i &lt; seeds.size; i++) {</span>
+<span class="fc" id="L457">            SeedProjectile seed = seeds.get(i);</span>
+
+<span class="fc bfc" id="L459" title="All 2 branches covered.">            if (seed.overlaps(statue)) statue.hit();</span>
+<span class="fc bfc" id="L460" title="All 2 branches covered.">            if (seed.overlaps(snowflake)) snowflake.hit();</span>
+<span class="fc bfc" id="L461" title="All 2 branches covered.">            if (seed.overlaps(nest)) nest.hit();</span>
+<span class="fc bfc" id="L462" title="All 2 branches covered.">            if (seed.overlaps(berries)) berries.hit();</span>
+<span class="fc bfc" id="L463" title="All 2 branches covered.">            if (seed.overlaps(horn)) horn.hit();</span>
+
+<span class="fc" id="L465">            float distanceX = Math.abs(seed.getCenterX() - player.getCenterX());</span>
+<span class="fc" id="L466">            float distanceY = Math.abs(seed.getCenterY() - player.getCenterY());</span>
+<span class="pc bpc" id="L467" title="1 of 4 branches missed.">            if (distanceX &gt; SEED_TRAVEL_DISTANCE || distanceY &gt; SEED_TRAVEL_DISTANCE ) {</span>
+<span class="fc" id="L468">                seeds.removeIndex(i);</span>
+            }
+        }
+
+        // spawns seed projectile when left mouse clicked
+<span class="pc bpc" id="L473" title="2 of 8 branches missed.">        if (Gdx.input.isButtonPressed(Input.Buttons.LEFT) &amp;&amp; !paused &amp;&amp; !gameOver &amp;&amp; seedCooldownLeft &lt;= 0) {</span>
+<span class="fc" id="L474">            seedCooldownLeft = SEED_SHOOT_COOLDOWN;</span>
+<span class="fc" id="L475">            mouseScreenPosition.set(Gdx.input.getX(), Gdx.input.getY());</span>
+<span class="fc" id="L476">            gameView.unproject(mouseScreenPosition);</span>
+<span class="fc" id="L477">            Vector2 direction = new Vector2(mouseScreenPosition.x - player.getCenterX(),</span>
+<span class="fc" id="L478">                    mouseScreenPosition.y - player.getCenterY()).nor();</span>
+<span class="fc" id="L479">            float x = player.getCenterX() - (seedTexture.getWidth()*SEED_SCALE/2f);</span>
+<span class="fc" id="L480">            float y = player.getCenterY() - (seedTexture.getHeight()*SEED_SCALE/2f);</span>
+
+<span class="fc" id="L482">            seeds.add(new SeedProjectile(x, y, seedTexture.getWidth()*SEED_SCALE, seedTexture.getHeight()*SEED_SCALE,</span>
+                    seedTexture, SEED_HITBOX_SCALE, direction, player));
+            //Is multishot on and has the player given direction
+<span class="pc bpc" id="L485" title="1 of 4 branches missed.">            if (player.isMultiShot() &amp;&amp; !direction.isZero()) {</span>
+<span class="fc" id="L486">                float DEG = -30; //In degrees</span>
+<span class="fc bfc" id="L487" title="All 2 branches covered.">                for (int i = 0; i &lt; 2; i++) {</span>
+<span class="fc" id="L488">                    Vector2 direction2 = new Vector2(direction).rotateDeg(DEG);</span>
+<span class="fc" id="L489">                    seeds.add(new SeedProjectile(x, y, seedTexture.getWidth()*SEED_SCALE, seedTexture.getHeight()*SEED_SCALE,</span>
+                            seedTexture, SEED_HITBOX_SCALE, direction2, player));
+<span class="fc" id="L491">                    DEG += 60;</span>
+                }
+            }
+        }
+
+        // iterates through items whilst checking their index against the number pressed
+<span class="fc" id="L497">        int count = 0;</span>
+<span class="fc bfc" id="L498" title="All 2 branches covered.">        for (Item item : inventory) {</span>
+<span class="fc" id="L499">            int itemUsed = GooseUtil.getItemUsed();</span>
+<span class="fc bfc" id="L500" title="All 2 branches covered.">            item.update(delta, (itemUsed == count + 1));</span>
+<span class="fc" id="L501">            count++;</span>
+<span class="fc" id="L502">        }</span>
+<span class="fc" id="L503">        scoreNotifications.update(delta);</span>
+<span class="fc" id="L504">        game.changeScore(scoreNotifications.takePoints());</span>
+
+        // updates all geese
+<span class="fc" id="L507">        int index = 0;</span>
+<span class="fc bfc" id="L508" title="All 2 branches covered.">        for (Goose goose : geese) {</span>
+<span class="fc bfc" id="L509" title="All 4 branches covered.">            if (goose.getFullness() &gt;= goose.getMaxFullness() &amp;&amp; !goose.Full) {</span>
+<span class="fc" id="L510">                game.changeScore(goose.getPointsOnFeed());</span>
+<span class="fc" id="L511">                goose.runawaySequence();</span>
+<span class="fc" id="L512">                achievements.gooseDispersed(playTime);</span>
+            }
+<span class="fc bfc" id="L514" title="All 2 branches covered.">            if (goose.overlaps(statue)) {GooseUtil.separate(goose, statue);}</span>
+<span class="fc bfc" id="L515" title="All 2 branches covered.">            if (goose.overlaps(berries)) {GooseUtil.separate(goose, berries);}</span>
+<span class="fc bfc" id="L516" title="All 2 branches covered.">            if (goose.overlaps(nest)) {GooseUtil.separate(goose, nest);}</span>
+<span class="fc bfc" id="L517" title="All 2 branches covered.">            if (goose.overlaps(snowflake)) {GooseUtil.separate(goose, snowflake);}</span>
+<span class="fc bfc" id="L518" title="All 2 branches covered.">            if (goose.overlaps(horn)) {GooseUtil.separate(goose, horn);}</span>
+<span class="fc bfc" id="L519" title="All 2 branches covered.">            for (SeedProjectile seed : seeds) {</span>
+<span class="fc bfc" id="L520" title="All 2 branches covered.">                if (goose.overlaps(seed)) {</span>
+<span class="pc bpc" id="L521" title="1 of 2 branches missed.">                    if (!goose.Full) achievements.gooseHit();</span>
+<span class="fc" id="L522">                    goose.hit(seed);</span>
+                }
+<span class="fc" id="L524">            }</span>
+<span class="fc bfc" id="L525" title="All 2 branches covered.">            if (goose.shouldDespawn) {</span>
+<span class="fc" id="L526">                geese.removeIndex(index);</span>
+            }
+<span class="fc" id="L528">            goose.update(delta);</span>
+<span class="fc" id="L529">            index ++;</span>
+<span class="fc" id="L530">        }</span>
+        //Handles player picking up Item
+<span class="fc" id="L532">        index = 0;</span>
+<span class="fc bfc" id="L533" title="All 2 branches covered.">        for(PickUpItem Item : floorItems) {</span>
+<span class="fc bfc" id="L534" title="All 2 branches covered.">            if (Item.overlaps(player)) {</span>
+<span class="fc" id="L535">                statsPanel.showChange(Item.Activate());</span>
+<span class="fc" id="L536">                counter.itemUsed();</span>
+<span class="fc" id="L537">                achievements.pickupCollected();</span>
+<span class="fc" id="L538">                floorItems.removeIndex(index);</span>
+            }
+<span class="fc" id="L540">            index++;</span>
+<span class="fc" id="L541">        }</span>
+
+        // checks if a migrating goose is offscreen and removes it
+<span class="fc" id="L544">        int mIndex = 0;</span>
+<span class="fc bfc" id="L545" title="All 2 branches covered.">        for (GooseProjectile goose : migratingGeese){</span>
+<span class="fc bfc" id="L546" title="All 2 branches covered.">            if (goose.shouldDespawn) migratingGeese.removeIndex(mIndex);</span>
+<span class="fc" id="L547">            goose.update(delta);</span>
+<span class="fc" id="L548">            mIndex ++;</span>
+<span class="fc" id="L549">        }</span>
+
+<span class="fc bfc" id="L551" title="All 2 branches covered.">        if (player.overlaps(statue)) {GooseUtil.separate(player, statue);}</span>
+<span class="fc bfc" id="L552" title="All 2 branches covered.">        if (player.overlaps(nest)) {GooseUtil.separate(player, nest);}</span>
+<span class="fc bfc" id="L553" title="All 2 branches covered.">        if (player.overlaps(berries)) {GooseUtil.separate(player, berries);}</span>
+<span class="fc bfc" id="L554" title="All 2 branches covered.">        if (player.overlaps(snowflake)) {GooseUtil.separate(player, snowflake);}</span>
+<span class="fc bfc" id="L555" title="All 2 branches covered.">        if (player.overlaps(horn)) {GooseUtil.separate(player, horn);}</span>
+
+<span class="fc bfc" id="L557" title="All 2 branches covered.">        for (SeedProjectile seed : seeds) seed.update(delta);        // updates seeds</span>
+<span class="fc" id="L558">        player.update(delta);                                        // updates player status</span>
+<span class="fc" id="L559">        player.keepInside(SCREEN_WIDTH, SCREEN_HEIGHT);              // makes sure player in bounds</span>
+<span class="fc" id="L560">        achievementNotifications.update(delta);</span>
+<span class="fc" id="L561">        showNewAchievements();</span>
+
+        // checks if lose or win
+<span class="fc" id="L564">        GameRules.Outcome outcome = GameRules.outcome(player.getHealth(), timeLeft);</span>
+<span class="fc bfc" id="L565" title="All 2 branches covered.">        if (outcome == GameRules.Outcome.LOST) {</span>
+<span class="fc" id="L566">            GameOver(false);</span>
+<span class="fc bfc" id="L567" title="All 2 branches covered.">        } else if (outcome == GameRules.Outcome.WON) {</span>
+<span class="fc" id="L568">            timeLeft = 0;</span>
+<span class="fc" id="L569">            GameOver(true);</span>
+        }
+<span class="fc" id="L571">    }</span>
+
+
+    /**
+     * Draws all of GameScreen
+     */
+    public void draw() {
+<span class="fc" id="L578">        XCentre = gameView.getScreenWidth()/2f;</span>
+<span class="fc" id="L579">        YCentre = gameView.getScreenHeight()/2f;</span>
+
+        // ------ Time formatting -------//
+<span class="fc" id="L582">        timerStr = GameRules.formatTime(timeLeft);</span>
+<span class="fc" id="L583">        gameView.apply();</span>
+
+        // ----- Entities + Background -----//
+<span class="fc" id="L586">        batch.begin();</span>
+<span class="fc" id="L587">        batch.draw(background, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);  // background texture</span>
+<span class="fc" id="L588">        statue.draw(batch);                                               // draw statue</span>
+<span class="fc" id="L589">        nest.draw(batch);                                                 // draw nest</span>
+<span class="fc" id="L590">        berries.draw(batch);                                              // draw berry pile</span>
+<span class="fc" id="L591">        snowflake.draw(batch);                                            // draw snowflake</span>
+<span class="fc" id="L592">        horn.draw(batch);                                                 // draw horn</span>
+<span class="fc bfc" id="L593" title="All 2 branches covered.">        for (PickUpItem Item : floorItems) Item.draw(batch);</span>
+<span class="fc bfc" id="L594" title="All 2 branches covered.">        for (Goose goose : geese) goose.draw(batch);                      // draw all geese</span>
+<span class="fc bfc" id="L595" title="All 2 branches covered.">        for (GooseProjectile goose : migratingGeese) goose.draw(batch);   // draw all migrating geese</span>
+<span class="fc bfc" id="L596" title="All 2 branches covered.">        for (SeedProjectile seed : seeds) seed.draw(batch);               // draw all seeds</span>
+<span class="fc" id="L597">        player.draw(batch);                                               // draw player</span>
+<span class="fc" id="L598">        batch.end();</span>
+
+        // getting projection to whole world
+<span class="fc" id="L601">        batch.getProjectionMatrix().setToOrtho2D(0, 0, gameView.getScreenWidth(), gameView.getScreenHeight());</span>
+
+        // ---------- None-UI shapes ----------//
+<span class="fc" id="L604">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+        // setting to draw world shapes
+<span class="fc" id="L606">        shapeRenderer.setProjectionMatrix(camera.combined);</span>
+<span class="fc bfc" id="L607" title="All 2 branches covered.">        for (Goose goose : geese) { goose.drawGooseFullnessBar(shapeRenderer); }</span>
+<span class="fc" id="L608">        shapeRenderer.end();</span>
+
+        // -------- UI Shapes + batch ---------//
+<span class="fc" id="L611">        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix()); // reset projection for UI</span>
+
+<span class="fc" id="L613">        drawUI();</span>
+
+        // -------- Pause/game-over overlay------//
+<span class="fc" id="L616">        Gdx.gl.glEnable(GL20.GL_BLEND);</span>
+<span class="fc" id="L617">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+<span class="fc" id="L618">        shapeRenderer.setColor(0f, 0f, 0f, 0.6f);</span>
+<span class="fc bfc" id="L619" title="All 2 branches covered.">        for (Item item : inventory) {</span>
+<span class="fc" id="L620">            shapeRenderer.rect(item.getX(), item.getY(), item.getWidth(), item.getHeight()*(item.cooldownLeft)/ item.COOLDOWN);</span>
+<span class="fc" id="L621">        }</span>
+<span class="fc bfc" id="L622" title="All 4 branches covered.">        if (paused || gameOver) {</span>
+<span class="fc" id="L623">            shapeRenderer.rect(0, 0, gameView.getScreenWidth(), gameView.getScreenHeight());</span>
+        }
+<span class="fc" id="L625">        shapeRenderer.end();</span>
+<span class="fc" id="L626">        Gdx.gl.glDisable(GL20.GL_BLEND);</span>
+
+        // text
+<span class="fc" id="L629">        batch.begin();</span>
+<span class="fc bfc" id="L630" title="All 2 branches covered.">        if (gameOver) {</span>
+            String title;
+            String message;
+<span class="fc bfc" id="L633" title="All 2 branches covered.">            if (won) {</span>
+<span class="fc" id="L634">                title = &quot;YOU WIN!&quot;;</span>
+<span class="fc" id="L635">                message = &quot;You survived the geese&quot;;</span>
+            } else {
+<span class="fc" id="L637">                title = &quot;GAME OVER&quot;;</span>
+<span class="fc" id="L638">                message = &quot;The geese caught you &quot; + player.getHits() + &quot; times&quot;;</span>
+            }
+<span class="fc" id="L640">            layout.setText(overlayFont, title);</span>
+<span class="fc" id="L641">            overlayFont.draw(batch, layout, XCentre - layout.width/2f, YCentre + layout.height * 2);</span>
+<span class="fc" id="L642">            layout.setText(overlayFont, message);</span>
+<span class="fc" id="L643">            overlayFont.draw(batch, layout, XCentre - layout.width/2f, YCentre);</span>
+<span class="fc" id="L644">            layout.setText(overlayFont, &quot;Press R to play again, L for the leaderboard or A for achievements&quot;);</span>
+<span class="fc" id="L645">            overlayFont.draw(batch, layout, XCentre - layout.width/2f, YCentre - layout.height * 2);</span>
+<span class="fc" id="L646">        }</span>
+<span class="fc bfc" id="L647" title="All 2 branches covered.">        else if (paused) {</span>
+<span class="fc" id="L648">            layout.setText(overlayFont, &quot;PAUSED&quot;);</span>
+<span class="fc" id="L649">            overlayFont.draw(batch, layout, XCentre - layout.width/2f, YCentre + layout.height);</span>
+<span class="fc" id="L650">            layout.setText(overlayFont, &quot;Press Q or ESC to RESUME..&quot;);</span>
+<span class="fc" id="L651">            overlayFont.draw(batch, layout, XCentre - layout.width/2f, YCentre - layout.height);</span>
+        }
+<span class="fc" id="L653">        batch.end();</span>
+<span class="fc" id="L654">    }</span>
+
+    /**
+     * UI portion of Draw so things are ordered properly on screen
+     */
+    public void drawUI() {
+        // ------- UI background rectangles ------//
+<span class="fc" id="L661">        Gdx.gl.glEnable(GL20.GL_BLEND);</span>
+<span class="fc" id="L662">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+<span class="fc" id="L663">        shapeRenderer.setColor(UI_BOX_COLOR);</span>
+        // draws item rectangle
+<span class="fc" id="L665">        shapeRenderer.rect(BUTTON_MARGIN, BUTTON_MARGIN,</span>
+                (ITEM_ICON_WIDTH * inventory.size) + (BUTTON_PADDING*inventory.size),
+                ITEM_ICON_HEIGHT + BUTTON_PADDING);
+<span class="fc" id="L668">        layout.setText(UIFont, counterText());</span>
+<span class="fc" id="L669">        shapeRenderer.rect(BUTTON_MARGIN, BUTTON_MARGIN + BUTTON_PADDING + ITEM_ICON_HEIGHT,</span>
+                layout.width + BUTTON_PADDING, layout.height + BUTTON_PADDING);
+        // draws timer rectangle
+<span class="fc" id="L672">        layout.setText(timerFont, timerStr);</span>
+<span class="fc" id="L673">        shapeRenderer.rect(XCentre - layout.width/2f + BUTTON_PADDING/2f, gameView.getScreenHeight() - layout.height - BUTTON_MARGIN - BUTTON_PADDING/2f,</span>
+                layout.width + BUTTON_PADDING, layout.height + BUTTON_PADDING);
+<span class="fc" id="L675">        layout.setText(UIFont, &quot;Score: &quot; + game.getScore());</span>
+<span class="fc" id="L676">        shapeRenderer.rect(XCentre + layout.width - BUTTON_PADDING/2f, gameView.getScreenHeight() - layout.height - BUTTON_MARGIN - BUTTON_PADDING/2f,</span>
+                layout.width + BUTTON_PADDING, layout.height + BUTTON_PADDING);
+        // draws health bar backing rectangle
+<span class="fc" id="L679">        shapeRenderer.rect(XCentre - HEALTH_BAR_WIDTH/2f, BUTTON_MARGIN,</span>
+                HEALTH_BAR_WIDTH + BUTTON_PADDING, HEALTH_BAR_HEIGHT + BUTTON_PADDING);
+<span class="fc" id="L681">        statsPanel.drawBox(shapeRenderer, player, UI_BOX_COLOR, BUTTON_MARGIN, gameView.getScreenHeight() - BUTTON_MARGIN);</span>
+<span class="fc" id="L682">        drawAnnouncements(true);</span>
+<span class="fc" id="L683">        achievementNotifications.drawBoxes(shapeRenderer, UI_BOX_COLOR, gameView.getScreenWidth() - BUTTON_MARGIN, BUTTON_MARGIN);</span>
+<span class="fc" id="L684">        scoreNotifications.drawBoxes(shapeRenderer, UI_BOX_COLOR, gameView.getScreenWidth() - BUTTON_MARGIN, gameView.getScreenHeight() - BUTTON_MARGIN);</span>
+
+
+        // ---- Other none-white UI shapes ----//
+<span class="fc" id="L688">        shapeRenderer.setColor(Color.GRAY);</span>
+<span class="fc" id="L689">        shapeRenderer.rect(XCentre - HEALTH_BAR_WIDTH/2f + BUTTON_PADDING/2f, BUTTON_MARGIN + BUTTON_PADDING/2f,</span>
+                HEALTH_BAR_WIDTH , HEALTH_BAR_HEIGHT);
+        // sets health bar color based on player state
+<span class="fc bfc" id="L692" title="All 4 branches covered.">        if (player.isShielded() &amp;&amp; player.isHealing()) shapeRenderer.setColor(GooseUtil.rainbowColors());</span>
+<span class="fc bfc" id="L693" title="All 2 branches covered.">        else if (player.isShielded()) shapeRenderer.setColor(Color.BLUE);</span>
+<span class="pc bpc" id="L694" title="1 of 2 branches missed.">        else if (player.isHealing()) shapeRenderer.setColor(Color.GREEN);</span>
+<span class="fc" id="L695">        else{ shapeRenderer.setColor(Color.RED); }</span>
+        // draws health bar
+<span class="fc" id="L697">        shapeRenderer.rect(XCentre - HEALTH_BAR_WIDTH/2f + BUTTON_PADDING/2f, BUTTON_MARGIN + BUTTON_PADDING/2f,</span>
+<span class="fc" id="L698">                HEALTH_BAR_WIDTH * (player.getHealth()/player.MAX_HEALTH), HEALTH_BAR_HEIGHT);</span>
+
+
+<span class="fc" id="L701">        shapeRenderer.end();</span>
+<span class="fc" id="L702">        Gdx.gl.glDisable(GL20.GL_BLEND);</span>
+<span class="fc" id="L703">        batch.setProjectionMatrix(shapeRenderer.getProjectionMatrix());</span>
+
+
+        // --------- Text + inventory items --------//
+<span class="fc" id="L707">        batch.begin();</span>
+<span class="fc bfc" id="L708" title="All 2 branches covered.">        for (Item item : inventory) item.draw(batch); // draw items in inventory</span>
+        // timer text
+<span class="fc" id="L710">        layout.setText(timerFont, timerStr);</span>
+<span class="fc" id="L711">        timerFont.draw(batch, layout,</span>
+                XCentre - layout.width/2f + BUTTON_PADDING,
+<span class="fc" id="L713">                gameView.getScreenHeight() - BUTTON_MARGIN);</span>
+<span class="fc" id="L714">        layout.setText(UIFont, &quot;Score: &quot; + game.getScore());</span>
+<span class="fc" id="L715">        UIFont.draw(batch, layout,</span>
+                XCentre + layout.width,
+<span class="fc" id="L717">                gameView.getScreenHeight() - BUTTON_MARGIN);</span>
+<span class="fc" id="L718">        layout.setText(UIFont, counterText());</span>
+<span class="fc" id="L719">        UIFont.draw(batch, layout,</span>
+                BUTTON_MARGIN + BUTTON_PADDING/2f,
+                BUTTON_MARGIN + ITEM_ICON_HEIGHT + layout.height + BUTTON_PADDING);
+<span class="fc" id="L722">        statsPanel.drawText(batch, player, BUTTON_MARGIN, gameView.getScreenHeight() - BUTTON_MARGIN);</span>
+
+
+<span class="fc" id="L725">        drawAnnouncements(false);</span>
+<span class="fc" id="L726">        achievementNotifications.drawText(batch, gameView.getScreenWidth() - BUTTON_MARGIN, BUTTON_MARGIN);</span>
+<span class="fc" id="L727">        scoreNotifications.drawText(batch, gameView.getScreenWidth() - BUTTON_MARGIN, gameView.getScreenHeight() - BUTTON_MARGIN);</span>
+<span class="fc" id="L728">        batch.end();</span>
+<span class="fc" id="L729">    }</span>
+
+    private Array&lt;String[]&gt; activeAnnouncements() {
+<span class="fc" id="L732">        Array&lt;String[]&gt; active = new Array&lt;&gt;();</span>
+<span class="fc bfc" id="L733" title="All 2 branches covered.">        if (migration.eventActive()) active.add(MIGRATION_ANNOUNCEMENT);</span>
+<span class="fc bfc" id="L734" title="All 2 branches covered.">        if (goslings.eventActive()) active.add(GOSLINGS_ANNOUNCEMENT);</span>
+<span class="fc bfc" id="L735" title="All 2 branches covered.">        if (frenzy.eventActive()) active.add(FRENZY_ANNOUNCEMENT);</span>
+<span class="fc bfc" id="L736" title="All 2 branches covered.">        if (honk.eventActive()) active.add(HONK_ANNOUNCEMENT);</span>
+<span class="fc" id="L737">        return active;</span>
+    }
+
+    private void drawAnnouncements(boolean boxes) {
+<span class="fc" id="L741">        layout.setText(timerFont, timerStr);</span>
+<span class="fc" id="L742">        float top = gameView.getScreenHeight() - BUTTON_MARGIN - layout.height - 2*BUTTON_PADDING;</span>
+<span class="fc bfc" id="L743" title="All 2 branches covered.">        for (String[] announcement : activeAnnouncements()) {</span>
+<span class="fc" id="L744">            layout.setText(eventFont, announcement[0]);</span>
+<span class="fc" id="L745">            float titleWidth = layout.width;</span>
+<span class="fc" id="L746">            float titleHeight = layout.height;</span>
+<span class="fc" id="L747">            layout.setText(statsFont, announcement[1]);</span>
+<span class="fc" id="L748">            float descriptionWidth = layout.width;</span>
+<span class="fc" id="L749">            float height = titleHeight + BUTTON_PADDING + layout.height;</span>
+<span class="fc" id="L750">            float width = Math.max(titleWidth, descriptionWidth);</span>
+<span class="fc bfc" id="L751" title="All 2 branches covered.">            if (boxes) {</span>
+<span class="fc" id="L752">                shapeRenderer.rect(XCentre - width/2f - BUTTON_PADDING/2f, top - height - BUTTON_PADDING/2f,</span>
+                        width + BUTTON_PADDING, height + BUTTON_PADDING);
+            } else {
+<span class="fc" id="L755">                eventFont.draw(batch, announcement[0], XCentre - titleWidth/2f, top);</span>
+<span class="fc" id="L756">                statsFont.draw(batch, announcement[1], XCentre - descriptionWidth/2f, top - titleHeight - BUTTON_PADDING);</span>
+            }
+<span class="fc" id="L758">            top -= height + 2*BUTTON_PADDING;</span>
+<span class="fc" id="L759">        }</span>
+<span class="fc" id="L760">    }</span>
+
+    private void showNewAchievements() {
+<span class="fc" id="L763">        List&lt;Achievement&gt; earned = achievements.takeNewlyEarned();</span>
+<span class="fc bfc" id="L764" title="All 2 branches covered.">        if (earned.isEmpty()) return;</span>
+<span class="fc bfc" id="L765" title="All 2 branches covered.">        for (Achievement achievement : earned) achievementNotifications.show(achievement);</span>
+<span class="fc" id="L766">        AchievementStore.save(achievementPrefs, game.getPlayer(), achievements);</span>
+<span class="fc" id="L767">    }</span>
+
+    private String counterText() {
+<span class="fc" id="L770">        return &quot;Items used: &quot; + counter.getItemsUsed() + &quot;\nEvents found: &quot; + counter.getEventsTriggered();</span>
+    }
+
+    // make sure to dispose of screen unique items here
+    @Override
+    public void dispose() {
+<span class="fc" id="L776">        background.dispose();</span>
+<span class="fc" id="L777">        playerTexture.dispose();</span>
+<span class="fc" id="L778">        gooseTexture.dispose();</span>
+<span class="fc" id="L779">        seedTexture.dispose();</span>
+<span class="fc" id="L780">        timerFont.dispose();</span>
+<span class="fc" id="L781">        UIFont.dispose();</span>
+<span class="fc" id="L782">        overlayFont.dispose();</span>
+<span class="fc" id="L783">        statsFont.dispose();</span>
+<span class="fc" id="L784">        achievementIcons.dispose();</span>
+<span class="fc" id="L785">        shapeRenderer.dispose();</span>
+<span class="fc" id="L786">        statueTexture.dispose();</span>
+<span class="fc" id="L787">        flakeTexture.dispose();</span>
+<span class="fc" id="L788">        coldThermoTexture.dispose();</span>
+<span class="fc" id="L789">        berryTexture.dispose();</span>
+<span class="fc" id="L790">        smashedBerryTexture.dispose();</span>
+<span class="fc" id="L791">        nestTexture.dispose();</span>
+<span class="fc" id="L792">        nestEmptyTexture.dispose();</span>
+<span class="fc" id="L793">        hornTexture.dispose();</span>
+<span class="fc" id="L794">        hornHonkingTexture.dispose();</span>
+<span class="fc" id="L795">        longBoiTexture.dispose();</span>
+<span class="fc" id="L796">        frenzy.dispose();</span>
+<span class="fc" id="L797">        healthKitTexture.dispose();</span>
+<span class="fc" id="L798">        reviveTexture.dispose();</span>
+<span class="fc" id="L799">        bonusDmgTexture.dispose();</span>
+<span class="fc" id="L800">        bonusSpeedTexture.dispose();</span>
+<span class="fc" id="L801">    }</span>
+
+    // will be called when game ends
+    public void GameOver(boolean playerWon) {
+        List&lt;Integer&gt; best;
+        try {
+<span class="fc" id="L807">            best = PlayerScores.parse(leaderboard.getString(game.getPlayer(), &quot;&quot;));</span>
+<span class="fc" id="L808">        } catch (InvalidPreferencesFormatException e) {</span>
+<span class="fc" id="L809">            best = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L810">        }</span>
+<span class="fc" id="L811">        leaderboard.putString(game.getPlayer(), PlayerScores.format(PlayerScores.addScore(best, game.getScore())));</span>
+<span class="fc" id="L812">        leaderboard.flush(); // saves changes</span>
+<span class="fc" id="L813">        gameOver = true;</span>
+<span class="fc" id="L814">        achievements.gameEnded(playerWon);</span>
+<span class="fc" id="L815">        showNewAchievements();</span>
+<span class="fc" id="L816">        AchievementStore.save(achievementPrefs, game.getPlayer(), achievements);</span>
+<span class="fc" id="L817">        won = playerWon;</span>
+<span class="fc" id="L818">    }</span>
+
+    // called to pause / unpause the game - stops timer and game movement while paused
+    public void GamePause() {
+<span class="fc bfc" id="L822" title="All 2 branches covered.">        paused = !paused;</span>
+<span class="fc" id="L823">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

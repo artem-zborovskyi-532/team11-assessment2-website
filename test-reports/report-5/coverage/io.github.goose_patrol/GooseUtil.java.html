@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GooseUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">GooseUtil.java</span></div><h1>GooseUtil.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.prefs.InvalidPreferencesFormatException;
+
+// utility for use in other classes to help make code look cleaner and easier to read
+<span class="nc" id="L21">public class GooseUtil {</span>
+
+    private static final float RANGE = 240f ; // minimum range from the player that geese can spawn
+    private static final float LIMIT = 80f;  // how far away from the minimum the geese can spawn,
+                                              // spawning them too far away makes them not impactful and a waste of resources.
+
+<span class="fc" id="L27">    static float colorTimer = 0;</span>
+
+
+    /**
+     * Used for enemies
+     * @param player gets spawn based on player position
+     * @return X position of enemy spawn point. Random.
+     */
+    public static float getEnemySpawnX(Player player) {
+<span class="fc" id="L36">        float Xoffset = (float) Math.random() * LIMIT;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (Math.random() &gt;= 0.5) {</span>
+<span class="fc" id="L38">            return player.getCenterX() + RANGE + Xoffset;</span>
+        }
+        else {
+<span class="fc" id="L41">            return player.getCenterX() - RANGE - Xoffset;</span>
+        }
+    }
+    /**
+     * Used for enemies
+     * @param player gets spawn based on player position
+     * @return Y position of enemy spawn point. Random.
+     */
+    public static float getEnemySpawnY(Player player) {
+<span class="fc" id="L50">        float Yoffset = (float) Math.random() * LIMIT;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (Math.random() &gt;= 0.5) {</span>
+<span class="fc" id="L52">            return player.getCenterY() + RANGE + Yoffset;</span>
+        }
+        else {
+<span class="fc" id="L55">            return player.getCenterY() - RANGE - Yoffset;</span>
+        }
+    }
+
+    /**
+     * Takes parameters and generates a bitmap font of the desired color and size from a ttf font
+     * @param color color of font
+     * @param size size of font
+     * @return bitmap font
+     */
+    public static BitmapFont getFont(Color color, int size) {
+        // creates a ttf to bitmap font generator
+<span class="nc" id="L67">        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(&quot;BasicFont.ttf&quot;));  // font file name</span>
+<span class="nc" id="L68">        FreeTypeFontGenerator.FreeTypeFontParameter fontParam = new FreeTypeFontGenerator.FreeTypeFontParameter();</span>
+
+<span class="nc" id="L70">        fontParam.size = size;         // font size</span>
+<span class="nc" id="L71">        fontParam.color = color;       // font color</span>
+
+<span class="nc" id="L73">        BitmapFont font = generator.generateFont(fontParam); // takes params with ttf font to generate bitmap font</span>
+<span class="nc" id="L74">        generator.dispose();</span>
+<span class="nc" id="L75">        return font;</span>
+    }
+
+    /**
+     * Creates a blank drawable surface. Useful for parts of UI elements.
+     * @param width - the integer width of the created texture region
+     * @param height - the integer height of the created texture region
+     * @param color - the Libgdx color of the texture region
+     * @return a coloured Drawable TextureRegion
+     */
+    public static TextureRegionDrawable createBlankDrawable(int width, int height, Color color){
+<span class="fc" id="L86">        Pixmap pmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);</span>
+<span class="fc" id="L87">        pmap.setColor(color);</span>
+<span class="fc" id="L88">        pmap.fill();</span>
+<span class="fc" id="L89">        Texture texture = new Texture(pmap);</span>
+<span class="fc" id="L90">        pmap.dispose();</span>
+<span class="fc" id="L91">        return new TextureRegionDrawable(texture);</span>
+    }
+
+    /**
+     * Returns the number of key pressed if it corresponds to an item.
+     * @return int num key pressed. returns -1 if none apply
+     */
+    public static int getItemUsed() {
+        // can add more but we only need 2 for now
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) return 1;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) return 2;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) return 3;</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_4)) return 4;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_5)) return 5;</span>
+<span class="fc" id="L105">        return -1;</span>
+    }
+
+    /**
+     * Takes 2 entities and separates them.
+     * @param target - the entity that should be moved
+     * @param actor - the entity doing the moving.
+     */
+    public static void separate(Entity target, Entity actor) {
+<span class="fc" id="L114">        float distance = Vector2.dst(target.hitbox.x, target.hitbox.y, actor.hitbox.x, actor.hitbox.y);</span>
+<span class="fc" id="L115">        float minDistance = target.hitbox.radius + actor.hitbox.radius;</span>
+
+<span class="fc bfc" id="L117" title="All 4 branches covered.">        if (distance &lt; minDistance &amp;&amp; distance &gt; 0) {</span>
+<span class="fc" id="L118">            float overlap = minDistance - distance;</span>
+            // Push each goose away from the other by half the overlap distance
+<span class="fc" id="L120">            Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();</span>
+
+<span class="fc" id="L122">            target.hitbox.x += separationDir.x * (overlap * 0.5f);</span>
+<span class="fc" id="L123">            target.hitbox.y += separationDir.y * (overlap * 0.5f);</span>
+        }
+<span class="fc" id="L125">    }</span>
+
+
+    /**
+     * Used to clean unsafe data from the saved leaderboard preferences. It's not type safe until this is used.
+     * @param unsafeMap A map of the data from the leaderboard preferences. Get it using preferenceVarName.get()
+     * @return a type safe hashmap with string username keys and integer score values.
+     * @throws InvalidPreferencesFormatException thrown if noninteger data is stored as a value.
+     * In the case that this is thrown, you should clean the saved data with preferenceVarName.clear()
+     * and fix whatever caused the issue.
+     */
+    public static HashMap&lt;String, Integer&gt; safeExtractScore(HashMap&lt;String, ?&gt; unsafeMap) throws InvalidPreferencesFormatException {
+<span class="fc" id="L137">        HashMap&lt;String, Integer&gt; cleanedString = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (Map.Entry&lt;String, ?&gt; entry : unsafeMap.entrySet() ){</span>
+<span class="fc" id="L139">            Object unconvertedScore = entry.getValue();</span>
+            // converting unknown object to string then parsing to int
+            // because LibGdX stores preferences as string
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            if (unconvertedScore instanceof String convertedScore){</span>
+                try {
+<span class="fc" id="L144">                    cleanedString.put(entry.getKey(), Integer.parseInt(convertedScore));</span>
+<span class="fc" id="L145">                } catch (NumberFormatException e) {</span>
+<span class="fc" id="L146">                    throw new InvalidPreferencesFormatException(e);</span>
+<span class="fc" id="L147">                }</span>
+            } else {
+<span class="fc" id="L149">                throw new InvalidPreferencesFormatException(&quot;&quot;&quot;</span>
+                        Read noninteger data from the leaderboard: reset data after fixing issue
+                        &quot;&quot;&quot;);
+            }
+<span class="fc" id="L153">        }</span>
+<span class="fc" id="L154">        return cleanedString;</span>
+    }
+
+
+    /**
+     * Generates colours for rainbow efects
+     * @return Color
+     */
+    public static Color rainbowColors() {
+<span class="fc" id="L163">        colorTimer += Gdx.graphics.getDeltaTime() * 60f;</span>
+<span class="fc" id="L164">        float hue = colorTimer % 360f; // creates hue based off game uptime</span>
+
+<span class="fc" id="L166">        Color color = new Color();     // color object</span>
+<span class="fc" id="L167">        color.fromHsv(hue, 1f, 1f);    // HSV to RGB</span>
+<span class="fc" id="L168">        color.a = 1f;                  // alpha from 0f to 1f</span>
+
+<span class="fc" id="L170">        return color;</span>
+    }
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

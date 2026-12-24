@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AchievementScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">AchievementScreen.java</span></div><h1>AchievementScreen.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+
+/**
+ * Screen listing all achievements with their icon, title and description, opened by pressing A after a game.
+ * Achievements the current player has earned are shown in full colour; the others are greyed out and marked as locked.
+ */
+public class AchievementScreen extends ScreenAdapter {
+
+    private static final float ICON_SIZE = 64f;
+    private static final float ROW_SPACING = 20f;
+<span class="fc" id="L30">    private static final Color LOCKED_COLOUR = new Color(0.5f, 0.5f, 0.5f, 1f);</span>
+
+    private final MainGame game;
+    private final Screen previous;
+    private final Batch batch;
+<span class="fc" id="L35">    private final Viewport viewport = new ScreenViewport();</span>
+<span class="fc" id="L36">    private final Stage stage = new Stage(viewport);</span>
+<span class="fc" id="L37">    private final AchievementIcons icons = new AchievementIcons();</span>
+<span class="fc" id="L38">    private final Array&lt;Texture&gt; placeholders = new Array&lt;&gt;();</span>
+
+<span class="fc" id="L40">    public AchievementScreen(MainGame game, Screen previous) {</span>
+<span class="fc" id="L41">        this.game = game;</span>
+<span class="fc" id="L42">        this.previous = previous;</span>
+<span class="fc" id="L43">        batch = game.getBatch();</span>
+<span class="fc" id="L44">        Skin skin = game.getSkin();</span>
+<span class="fc" id="L45">        Gdx.input.setInputProcessor(stage);</span>
+
+<span class="fc" id="L47">        AchievementTracker tracker = AchievementStore.load(</span>
+<span class="fc" id="L48">                Gdx.app.getPreferences(AchievementStore.PREFERENCES), game.getPlayer());</span>
+
+<span class="fc" id="L50">        Table layout = new Table(skin);</span>
+<span class="fc" id="L51">        layout.setFillParent(true);</span>
+<span class="fc" id="L52">        layout.add(new Label(&quot;Achievements&quot;, skin, &quot;header&quot;)).colspan(2).top();</span>
+<span class="fc" id="L53">        layout.row();</span>
+<span class="fc" id="L54">        layout.add(new Label(&quot;press space to go back&quot;, skin)).colspan(2).top();</span>
+<span class="fc" id="L55">        layout.row();</span>
+<span class="fc" id="L56">        layout.add(new Label(game.getPlayer() + &quot;: &quot; + tracker.getEarned().size() + &quot; of &quot;</span>
+<span class="fc" id="L57">                + Achievement.values().length + &quot; unlocked&quot;, skin)).colspan(2).padBottom(ROW_SPACING);</span>
+<span class="fc" id="L58">        layout.row();</span>
+
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (Achievement achievement : Achievement.values()) {</span>
+<span class="fc" id="L61">            boolean earned = tracker.isEarned(achievement);</span>
+<span class="fc" id="L62">            Image icon = new Image(iconFor(achievement));</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (!earned) icon.setColor(LOCKED_COLOUR);</span>
+<span class="fc" id="L64">            layout.add(icon).size(ICON_SIZE).padRight(ROW_SPACING).padBottom(ROW_SPACING);</span>
+
+<span class="fc" id="L66">            Table text = new Table(skin);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            Label title = new Label(earned ? achievement.getTitle() : achievement.getTitle() + &quot; (locked)&quot;, skin);</span>
+<span class="fc" id="L68">            Label description = new Label(achievement.getDescription(), skin);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (!earned) {</span>
+<span class="fc" id="L70">                title.setColor(LOCKED_COLOUR);</span>
+<span class="fc" id="L71">                description.setColor(LOCKED_COLOUR);</span>
+            }
+<span class="fc" id="L73">            text.add(title).left();</span>
+<span class="fc" id="L74">            text.row();</span>
+<span class="fc" id="L75">            text.add(description).left();</span>
+<span class="fc" id="L76">            layout.add(text).left().padBottom(ROW_SPACING);</span>
+<span class="fc" id="L77">            layout.row();</span>
+        }
+
+<span class="fc" id="L80">        stage.addActor(layout);</span>
+<span class="fc" id="L81">    }</span>
+
+    private Drawable iconFor(Achievement achievement) {
+<span class="fc" id="L84">        Texture texture = icons.get(achievement);</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (texture != null) return new TextureRegionDrawable(texture);</span>
+<span class="fc" id="L86">        TextureRegionDrawable placeholder = GooseUtil.createBlankDrawable(1, 1, achievement.getPlaceholderColour());</span>
+<span class="fc" id="L87">        placeholders.add(placeholder.getRegion().getTexture());</span>
+<span class="fc" id="L88">        return placeholder;</span>
+    }
+
+    @Override
+    public void resize(int width, int height) {
+<span class="pc bpc" id="L93" title="2 of 4 branches missed.">        if (width &lt;= 0 || height &lt;= 0) return;</span>
+<span class="fc" id="L94">        viewport.update(width, height, true);</span>
+<span class="fc" id="L95">    }</span>
+
+    @Override
+    public void render(float delta) {
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {</span>
+<span class="fc" id="L100">            game.setScreen(previous);</span>
+<span class="fc" id="L101">            dispose();</span>
+<span class="fc" id="L102">            return;</span>
+        }
+
+<span class="fc" id="L105">        ScreenUtils.clear(Color.BLACK);</span>
+<span class="fc" id="L106">        viewport.apply();</span>
+<span class="fc" id="L107">        batch.setProjectionMatrix(viewport.getCamera().combined);</span>
+
+<span class="fc" id="L109">        stage.act(delta);</span>
+<span class="fc" id="L110">        stage.draw();</span>
+<span class="fc" id="L111">    }</span>
+
+    @Override
+    public void dispose() {
+<span class="fc" id="L115">        stage.dispose();</span>
+<span class="fc" id="L116">        icons.dispose();</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (Texture texture : placeholders) texture.dispose();</span>
+<span class="fc" id="L118">        placeholders.clear();</span>
+<span class="fc" id="L119">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

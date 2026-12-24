@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AchievementIcons.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">io.github.goose_patrol</a> &gt; <span class="el_source">AchievementIcons.java</span></div><h1>AchievementIcons.java</h1><pre class="source lang-java linenums">package io.github.goose_patrol;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+
+import java.util.EnumMap;
+
+/**
+ * Loads the icon image of each achievement from its icon path if the file exists in the assets folder.
+ * Achievements without an image are drawn as a square of their placeholder colour instead.
+ */
+public class AchievementIcons {
+
+<span class="fc" id="L14">    private final EnumMap&lt;Achievement, Texture&gt; textures = new EnumMap&lt;&gt;(Achievement.class);</span>
+
+<span class="fc" id="L16">    public AchievementIcons() {</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        for (Achievement achievement : Achievement.values()) {</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            if (Gdx.files.internal(achievement.getIconPath()).exists()) {</span>
+<span class="fc" id="L19">                textures.put(achievement, new Texture(achievement.getIconPath()));</span>
+            }
+        }
+<span class="fc" id="L22">    }</span>
+
+    public Texture get(Achievement achievement) {
+<span class="fc" id="L25">        return textures.get(achievement);</span>
+    }
+
+    public void dispose() {
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        for (Texture texture : textures.values()) texture.dispose();</span>
+<span class="fc" id="L30">        textures.clear();</span>
+<span class="fc" id="L31">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
